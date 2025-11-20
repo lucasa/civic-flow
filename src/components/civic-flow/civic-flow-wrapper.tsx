@@ -26,16 +26,39 @@ import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 
 const initialNodes: CivicNode[] = [
-  { id: '1', type: 'problem', position: { x: 250, y: 5 }, data: { label: 'Alto desemprego juvenil', type: 'problem', description: 'Uma grande porcentagem de jovens na cidade não consegue encontrar emprego estável.', severity: 'high' } },
-  { id: '2', type: 'rootCause', position: { x: 100, y: 125 }, data: { label: 'Falta de habilidades relevantes', type: 'rootCause', description: 'As instituições de ensino não estão fornecendo as habilidades exigidas pelo mercado de trabalho moderno.', severity: 'high' } },
-  { id: '3', type: 'rootCause', position: { x: 400, y: 125 }, data: { label: 'Menos empregos de nível de entrada', type: 'rootCause', description: 'As empresas estão automatizando ou terceirizando cargos de nível de entrada.', severity: 'medium' } },
-  { id: '4', type: 'solution', position: { x: 100, y: 250 }, data: { label: 'Programas de Formação Profissional', type: 'solution', description: 'Estabelecer programas financiados pelo governo para ensinar habilidades em demanda, como programação, marketing digital e ofícios.', cost: 5000000, status: 'idea' } },
+  // Problema Central
+  { id: '1', type: 'problem', position: { x: 400, y: 50 }, data: { label: 'Alto índice de congestionamento no centro da cidade', type: 'problem', description: 'O trânsito no centro da cidade atinge níveis críticos durante os horários de pico, causando atrasos e poluição.', severity: 'high' } },
+  
+  // Causas Raiz
+  { id: '2', type: 'rootCause', position: { x: 150, y: 200 }, data: { label: 'Excesso de veículos individuais', type: 'rootCause', description: 'Muitos cidadãos utilizam carros particulares como principal meio de transporte.', severity: 'high' } },
+  { id: '3', type: 'rootCause', position: { x: 400, y: 200 }, data: { label: 'Transporte público ineficiente', type: 'rootCause', description: 'A rede de ônibus e metrô não atende à demanda de forma satisfatória em termos de frequência, conforto e área de cobertura.', severity: 'high' } },
+  
+  // Soluções
+  { id: '4', type: 'solution', position: { x: 275, y: 350 }, data: { label: 'Implementar Faixas Exclusivas para Ônibus', type: 'solution', description: 'Criar corredores exclusivos para ônibus para aumentar a velocidade média e a previsibilidade do transporte público.', cost: 3000000, status: 'idea' } },
+  { id: '5', type: 'solution', position: { x: 0, y: 350 }, data: { label: 'Programa de Incentivo a Caronas', type: 'solution', description: 'Desenvolver um aplicativo e uma campanha para incentivar o compartilhamento de carros entre os cidadãos.', cost: 750000, status: 'idea' } },
+
+  // Atores
+  { id: '6', type: 'actor', position: { x: 650, y: 100 }, data: { label: 'Prefeitura Municipal', type: 'actor', description: 'Órgão responsável pela gestão do trânsito e do transporte público.' } },
+  { id: '7', type: 'actor', position: { x: 650, y: 200 }, data: { label: 'Cidadãos / Motoristas', type: 'actor', description: 'Usuários diários do sistema de trânsito da cidade.' } },
+
+  // Impedimento e Efeito Colateral
+  { id: '8', type: 'impediment', position: { x: 275, y: 500 }, data: { label: 'Resistência dos comerciantes locais', type: 'impediment', description: 'Comerciantes temem que a remoção de vagas de estacionamento para criar faixas de ônibus prejudique seus negócios.', severity: 'medium' } },
+  { id: '9', type: 'sideEffect', position: { x: 50, y: 500 }, data: { label: 'Aumento inicial do trânsito em vias adjacentes', type: 'sideEffect', description: 'A implementação das faixas pode deslocar o congestionamento para ruas próximas temporariamente.', severity: 'low' } },
+
+  // Recurso
+  { id: '10', type: 'resource', position: { x: 550, y: 350 }, data: { label: 'Verba de Mobilidade Urbana Federal', type: 'resource', description: 'Fundo governamental que pode ser acessado para financiar projetos de mobilidade.', cost: 10000000 } },
 ];
 
 const initialEdges: CivicEdge[] = [
   { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'custom', animated: true, data: {} },
   { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'custom', animated: true, data: {} },
-  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'custom', data: {} },
+  { id: 'e4-3', source: '4', target: '3', label: 'mitiga', type: 'custom', data: {} },
+  { id: 'e5-2', source: '5', target: '2', label: 'mitiga', type: 'custom', data: {} },
+  { id: 'e6-4', source: '6', target: '4', label: 'responsável por', type: 'custom', data: {} },
+  { id: 'e7-2', source: '7', target: '2', label: 'contribui para', type: 'custom', data: {} },
+  { id: 'e8-4', source: '8', target: '4', label: 'impede', type: 'custom', data: {} },
+  { id: 'e4-9', source: '4', target: '9', label: 'tem efeito colateral', type: 'custom', data: {} },
+  { id: 'e10-4', source: '10', target: '4', label: 'financia', type: 'custom', data: {} },
 ];
 
 function CivicFlowGraph() {
