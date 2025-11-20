@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -20,10 +20,11 @@ type ToolbarProps = {
   onLayout: (direction: 'TB' | 'LR') => void;
   onAnalyze: () => void;
   onSave: () => void;
+  onImportClick: () => void;
   isAnalyzing: boolean;
 };
 
-export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, isAnalyzing }: ToolbarProps) {
+export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick, isAnalyzing }: ToolbarProps) {
     const { t, changeLanguage, tNodeType } = useI18n();
     const nodeTypes = Object.keys(nodeIcons).filter(t => t !== 'suggestion') as NodeType[];
   return (
@@ -71,6 +72,11 @@ export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, isAnalyzing }:
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button variant="outline" onClick={onImportClick}>
+          <FileUp className="mr-2 h-4 w-4" />
+          {t('import')}
+        </Button>
 
         <Button variant="outline" onClick={onSave}>
           <Save className="mr-2 h-4 w-4" />

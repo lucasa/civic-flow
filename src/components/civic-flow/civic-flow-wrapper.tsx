@@ -1,7 +1,7 @@
 'use client';
 import 'reactflow/dist/style.css';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import ReactFlow, {
   ReactFlowProvider,
   useNodesState,
@@ -33,9 +33,9 @@ const initialNodes: CivicNode[] = [
 ];
 
 const initialEdges: CivicEdge[] = [
-  { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'custom', animated: true },
-  { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'custom', animated: true },
-  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'custom' },
+  { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'custom', animated: true, data: {} },
+  { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'custom', animated: true, data: {} },
+  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'custom', data: {} },
 ];
 
 function CivicFlowGraph() {
@@ -46,6 +46,7 @@ function CivicFlowGraph() {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
   
   const onConnect = useCallback(
     async (params: Connection) => {
@@ -66,7 +67,7 @@ function CivicFlowGraph() {
                   description: `${t('suggestedConnection')}: "${suggestedConnection}"`,
               });
 
-              setEdges((eds) => addEdge({ ...newEdge, label: suggestedConnection, animated: false }, eds));
+              setEdges((eds) => addEdge({ ...newEdge, label: suggestedConnection, animated: false, data: {} }, eds));
 
           } catch (error) {
               console.error("AI connection suggestion failed:", error);
@@ -75,10 +76,10 @@ function CivicFlowGraph() {
                   title: t('aiError'),
                   description: t('couldNotSuggestConnection'),
               });
-              setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
+              setEdges((eds) => addEdge({ ...newEdge, animated: false, data: {} }, eds));
           }
       } else {
-        setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
+        setEdges((eds) => addEdge({ ...newEdge, animated: false, data: {} }, eds));
       }
     },
     [setEdges, nodes, toast, t]
@@ -202,6 +203,7 @@ function CivicFlowGraph() {
         label: connectionLabel,
         type: 'custom',
         animated: true,
+        data: {},
       };
       
       setNodes((nds) => nds.concat(newNode));
@@ -252,6 +254,47 @@ function CivicFlowGraph() {
     });
   }, [nodes, edges, t, toast]);
 
+  const onImportClick = useCallback(() => {
+    importInputRef.current?.click();
+  }, []);
+
+  const onImportFile = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string;
+          const data = JSON.parse(content);
+          if (data.nodes && data.edges) {
+            setNodes(data.nodes);
+            setEdges(data.edges);
+            toast({
+              title: t('projectLoaded'),
+              description: t('projectLoadedDesc'),
+            });
+            window.setTimeout(() => {
+                fitView({ duration: 500, padding: 0.1 });
+            }, 100);
+          } else {
+            throw new Error('Invalid file format');
+          }
+        } catch (error) {
+          toast({
+            variant: 'destructive',
+            title: t('importError'),
+            description: t('importErrorDesc'),
+          });
+        }
+      };
+      reader.readAsText(file);
+    }
+     // Reset file input to allow re-uploading the same file
+    if(event.target) {
+        event.target.value = '';
+    }
+  }, [setNodes, setEdges, toast, t, fitView]);
+
   // Pass the onAISuggestNode to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
     ...n,
@@ -271,7 +314,14 @@ function CivicFlowGraph() {
 
   return (
     <div className="w-full h-full flex flex-col">
-        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} onSave={onSave} isAnalyzing={isAnalyzing} />
+        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} onSave={onSave} onImportClick={onImportClick} isAnalyzing={isAnalyzing} />
+        <input
+            type="file"
+            ref={importInputRef}
+            onChange={onImportFile}
+            accept=".civicflow"
+            style={{ display: 'none' }}
+        />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">
                 <ReactFlow

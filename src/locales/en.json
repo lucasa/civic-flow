@@ -56,5 +56,10 @@
   "couldNotSuggestNode": "The AI could not suggest a new node.",
   "save": "Save",
   "projectSaved": "Project Saved",
-  "projectSavedDesc": "Your project has been saved as a .civicflow file."
+  "projectSavedDesc": "Your project has been saved as a .civicflow file.",
+  "import": "Import",
+  "projectLoaded": "Project Loaded",
+  "projectLoadedDesc": "Your project has been successfully loaded.",
+  "importError": "Import Error",
+  "importErrorDesc": "Failed to load the project file. Please check the file format."
 }

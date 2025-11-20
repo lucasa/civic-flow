@@ -56,5 +56,10 @@
   "couldNotSuggestNode": "A IA não conseguiu sugerir um novo nó.",
   "save": "Salvar",
   "projectSaved": "Projeto Salvo",
-  "projectSavedDesc": "Seu projeto foi salvo como um arquivo .civicflow."
+  "projectSavedDesc": "Seu projeto foi salvo como um arquivo .civicflow.",
+  "import": "Importar",
+  "projectLoaded": "Projeto Carregado",
+  "projectLoadedDesc": "Seu projeto foi carregado com sucesso.",
+  "importError": "Erro na Importação",
+  "importErrorDesc": "Falha ao carregar o arquivo do projeto. Verifique o formato do arquivo."
 }

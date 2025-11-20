@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function CustomEdge({
   id,
@@ -23,6 +24,7 @@ export function CustomEdge({
   markerEnd,
   selected,
   data,
+  label,
 }: EdgeProps) {
   const { setEdges } = useReactFlow();
   const [edgePath, labelX, labelY] = getSmoothStepPath({
@@ -47,6 +49,18 @@ export function CustomEdge({
     <>
       <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
       <EdgeLabelRenderer>
+        {label && (
+           <div
+           style={{
+             position: 'absolute',
+             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+             pointerEvents: 'all',
+           }}
+           className="nodrag nopan bg-background px-2 py-1 rounded-md text-xs font-medium"
+         >
+           {label}
+         </div>
+        )}
         <div
           style={{
             position: 'absolute',
