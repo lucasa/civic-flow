@@ -1,0 +1,206 @@
+'use client';
+import 'reactflow/dist/style.css';
+
+import React, { useState, useCallback, useMemo, useRef } from 'react';
+import ReactFlow, {
+  ReactFlowProvider,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  useReactFlow,
+  Controls,
+  Background,
+  MiniMap,
+  type Connection,
+  type Edge,
+} from 'reactflow';
+
+import { generateMissingNodes, suggestSemanticConnection } from '@/app/actions';
+import { getLayoutedElements } from '@/lib/graph-utils';
+import type { CivicNode, CivicEdge, NodeData, NodeType } from '@/lib/types';
+import { nodeTypes } from './custom-nodes';
+import { Toolbar } from './toolbar';
+import { DetailPane } from './detail-pane';
+import { useToast } from '@/hooks/use-toast';
+
+const initialNodes: CivicNode[] = [
+  { id: '1', type: 'problem', position: { x: 250, y: 5 }, data: { label: 'High Youth Unemployment', type: 'problem', description: 'A large percentage of young people in the city are unable to find stable employment.', severity: 'high' } },
+  { id: '2', type: 'rootCause', position: { x: 100, y: 125 }, data: { label: 'Lack of relevant skills', type: 'rootCause', description: 'Educational institutions are not providing skills demanded by the modern job market.', severity: 'high' } },
+  { id: '3', type: 'rootCause', position: { x: 400, y: 125 }, data: { label: 'Fewer entry-level jobs', type: 'rootCause', description: 'Companies are automating or outsourcing entry-level positions.', severity: 'medium' } },
+  { id: '4', type: 'solution', position: { x: 100, y: 250 }, data: { label: 'Vocational Training Programs', type: 'solution', description: 'Establish government-funded programs to teach in-demand skills like coding, digital marketing, and trades.', cost: 5000000, status: 'idea' } },
+];
+
+const initialEdges: CivicEdge[] = [
+  { id: 'e2-1', source: '2', target: '1', label: 'causes', type: 'smoothstep', animated: true },
+  { id: 'e3-1', source: '3', target: '1', label: 'causes', type: 'smoothstep', animated: true },
+  { id: 'e4-2', source: '4', target: '2', label: 'mitigates', type: 'smoothstep' },
+];
+
+function CivicFlowGraph() {
+  const { toast } = useToast();
+  const { setViewport } = useReactFlow();
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  
+  const onConnect = useCallback(
+    async (params: Connection) => {
+      const newEdge = { ...params, type: 'smoothstep', animated: true };
+      
+      const sourceNode = nodes.find(n => n.id === params.source);
+      const targetNode = nodes.find(n => n.id === params.target);
+      
+      if(sourceNode && targetNode) {
+          try {
+              const { suggestedConnection } = await suggestSemanticConnection({
+                  sourceNodeDescription: sourceNode.data.label,
+                  targetNodeDescription: targetNode.data.label
+              });
+              
+              toast({
+                  title: "AI Suggestion",
+                  description: `Suggested connection: "${suggestedConnection}"`,
+              });
+
+              setEdges((eds) => addEdge({ ...newEdge, label: suggestedConnection, animated: false }, eds));
+
+          } catch (error) {
+              console.error("AI connection suggestion failed:", error);
+              toast({
+                  variant: "destructive",
+                  title: "AI Error",
+                  description: "Could not suggest a connection.",
+              });
+              setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
+          }
+      } else {
+        setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
+      }
+    },
+    [setEdges, nodes, toast]
+  );
+  
+  const onNodeClick = useCallback((_: React.MouseEvent, node: CivicNode) => {
+    setSelectedNode(node);
+  }, []);
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+  }, []);
+
+  const onLayout = useCallback(
+    (direction: 'TB' | 'LR') => {
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges, direction);
+      setNodes([...layoutedNodes]);
+      setEdges([...layoutedEdges]);
+      // Optional: fit view after layout
+      // setTimeout(() => {
+      //   fitView();
+      // }, 100);
+    },
+    [nodes, edges, setNodes, setEdges]
+  );
+
+  const onAddNode = useCallback((type: NodeType) => {
+    const newNodeId = (nodes.length + 1).toString()
+    const newNode: CivicNode = {
+      id: `new-${Date.now()}`,
+      type: type,
+      position: { x: Math.random() * 400, y: Math.random() * 400 },
+      data: { label: `New ${type}`, type: type },
+    };
+    setNodes((nds) => nds.concat(newNode));
+  }, [nodes.length, setNodes]);
+
+  const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
+    setNodes((nds) =>
+      nds.map((node) => (node.id === id ? { ...node, data: { ...node.data, ...data } } : node))
+    );
+    if(selectedNode?.id === id) {
+        setSelectedNode(prev => prev ? {...prev, data: {...prev.data, ...data}} : null)
+    }
+  }, [selectedNode, setNodes]);
+
+  const onNodeDelete = useCallback((id: string) => {
+    setNodes(nds => nds.filter(n => n.id !== id));
+    setEdges(eds => eds.filter(e => e.source !== id && e.target !== id));
+    setSelectedNode(null);
+  }, [setNodes, setEdges]);
+  
+  const onAnalyze = useCallback(async () => {
+    setIsAnalyzing(true);
+    try {
+      const graphData = {
+        nodes: nodes.map(n => ({ id: n.id, type: n.data.type, label: n.data.label, properties: n.data })),
+        edges: edges.map(e => ({ id: e.id || '', source: e.source, target: e.target, label: e.label || '' })),
+      };
+      
+      const result = await generateMissingNodes(graphData);
+      
+      const newSuggestionNodes: CivicNode[] = result.suggestions.map((suggestion, index) => ({
+        id: `suggestion-${Date.now()}-${index}`,
+        type: 'suggestion',
+        position: { x: Math.random() * 400, y: Math.random() * 400 },
+        data: {
+          label: suggestion.label,
+          type: 'suggestion',
+          reason: suggestion.reason,
+        },
+      }));
+
+      setNodes(nds => [...nds, ...newSuggestionNodes]);
+      toast({
+        title: 'AI Analysis Complete',
+        description: `Added ${result.suggestions.length} suggestions to the graph.`,
+      });
+
+    } catch (error) {
+      console.error("AI analysis failed:", error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Analysis Failed',
+        description: 'There was an error generating insights.',
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [nodes, edges, setNodes, toast]);
+
+  return (
+    <div className="w-full h-full flex flex-col">
+        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
+        <div className="flex-grow flex">
+            <main className="flex-grow h-full">
+                <ReactFlow
+                    nodes={nodes}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+                    onConnect={onConnect}
+                    onNodeClick={onNodeClick}
+                    onPaneClick={onPaneClick}
+                    nodeTypes={nodeTypes}
+                    fitView
+                    className="bg-background"
+                >
+                    <Controls />
+                    <MiniMap nodeStrokeWidth={3} zoomable pannable />
+                    <Background gap={16} />
+                </ReactFlow>
+            </main>
+            <aside className="w-[350px] shrink-0 border-l bg-card/50 overflow-y-auto">
+                <DetailPane node={selectedNode} onNodeUpdate={onNodeUpdate} onNodeDelete={onNodeDelete} />
+            </aside>
+        </div>
+    </div>
+  );
+}
+
+export default function CivicFlowWrapper() {
+  return (
+    <ReactFlowProvider>
+      <CivicFlowGraph />
+    </ReactFlowProvider>
+  );
+}

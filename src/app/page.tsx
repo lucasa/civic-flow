@@ -1,3 +1,9 @@
+import CivicFlowWrapper from "@/components/civic-flow/civic-flow-wrapper";
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="h-screen w-screen">
+      <CivicFlowWrapper />
+    </div>
+  );
 }
