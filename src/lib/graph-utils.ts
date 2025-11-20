@@ -1,6 +1,6 @@
 import dagre from 'dagre';
-import type { CivicNode, CivicEdge } from '@/lib/types';
-import type { Edge, Position } from 'reactflow';
+import type { CivicNode } from '@/lib/types';
+import { type Edge, Position } from 'reactflow';
 
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
