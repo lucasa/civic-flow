@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import type { NodeData } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
+import { useI18n } from '@/hooks/use-i18n';
 
 const nodeColorClasses: Record<string, string> = {
     problem: 'bg-red-900/50 border-red-500',
@@ -19,6 +20,7 @@ const nodeColorClasses: Record<string, string> = {
 };
 
 const CustomNode = memo(({ data, sourcePosition, targetPosition, selected }: NodeProps<NodeData>) => {
+  const { t } = useI18n();
   const colorClass = nodeColorClasses[data.type] || nodeColorClasses.problem;
 
   return (
@@ -40,7 +42,7 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected }: Nod
         )}
         {data.reason && data.type === 'suggestion' && (
              <CardContent className="p-3 pt-0 text-xs text-foreground/70">
-                <p className='font-bold'>Reason:</p>
+                <p className='font-bold'>{t('reason')}:</p>
                 <p className='line-clamp-2'>{data.reason}</p>
              </CardContent>
         )}

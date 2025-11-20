@@ -22,21 +22,23 @@ import { nodeTypes } from './custom-nodes';
 import { Toolbar } from './toolbar';
 import { DetailPane } from './detail-pane';
 import { useToast } from '@/hooks/use-toast';
+import { useI18n } from '@/hooks/use-i18n';
 
 const initialNodes: CivicNode[] = [
-  { id: '1', type: 'problem', position: { x: 250, y: 5 }, data: { label: 'High Youth Unemployment', type: 'problem', description: 'A large percentage of young people in the city are unable to find stable employment.', severity: 'high' } },
-  { id: '2', type: 'rootCause', position: { x: 100, y: 125 }, data: { label: 'Lack of relevant skills', type: 'rootCause', description: 'Educational institutions are not providing skills demanded by the modern job market.', severity: 'high' } },
-  { id: '3', type: 'rootCause', position: { x: 400, y: 125 }, data: { label: 'Fewer entry-level jobs', type: 'rootCause', description: 'Companies are automating or outsourcing entry-level positions.', severity: 'medium' } },
-  { id: '4', type: 'solution', position: { x: 100, y: 250 }, data: { label: 'Vocational Training Programs', type: 'solution', description: 'Establish government-funded programs to teach in-demand skills like coding, digital marketing, and trades.', cost: 5000000, status: 'idea' } },
+  { id: '1', type: 'problem', position: { x: 250, y: 5 }, data: { label: 'Alto desemprego juvenil', type: 'problem', description: 'Uma grande porcentagem de jovens na cidade não consegue encontrar emprego estável.', severity: 'high' } },
+  { id: '2', type: 'rootCause', position: { x: 100, y: 125 }, data: { label: 'Falta de habilidades relevantes', type: 'rootCause', description: 'As instituições de ensino não estão fornecendo as habilidades exigidas pelo mercado de trabalho moderno.', severity: 'high' } },
+  { id: '3', type: 'rootCause', position: { x: 400, y: 125 }, data: { label: 'Menos empregos de nível de entrada', type: 'rootCause', description: 'As empresas estão automatizando ou terceirizando cargos de nível de entrada.', severity: 'medium' } },
+  { id: '4', type: 'solution', position: { x: 100, y: 250 }, data: { label: 'Programas de Formação Profissional', type: 'solution', description: 'Estabelecer programas financiados pelo governo para ensinar habilidades em demanda, como programação, marketing digital e ofícios.', cost: 5000000, status: 'idea' } },
 ];
 
 const initialEdges: CivicEdge[] = [
-  { id: 'e2-1', source: '2', target: '1', label: 'causes', type: 'smoothstep', animated: true },
-  { id: 'e3-1', source: '3', target: '1', label: 'causes', type: 'smoothstep', animated: true },
-  { id: 'e4-2', source: '4', target: '2', label: 'mitigates', type: 'smoothstep' },
+  { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'smoothstep', animated: true },
+  { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'smoothstep', animated: true },
+  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'smoothstep' },
 ];
 
 function CivicFlowGraph() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const { setViewport } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -59,8 +61,8 @@ function CivicFlowGraph() {
               });
               
               toast({
-                  title: "AI Suggestion",
-                  description: `Suggested connection: "${suggestedConnection}"`,
+                  title: t('aiSuggestion'),
+                  description: `${t('suggestedConnection')}: "${suggestedConnection}"`,
               });
 
               setEdges((eds) => addEdge({ ...newEdge, label: suggestedConnection, animated: false }, eds));
@@ -69,8 +71,8 @@ function CivicFlowGraph() {
               console.error("AI connection suggestion failed:", error);
               toast({
                   variant: "destructive",
-                  title: "AI Error",
-                  description: "Could not suggest a connection.",
+                  title: t('aiError'),
+                  description: t('couldNotSuggestConnection'),
               });
               setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
           }
@@ -78,7 +80,7 @@ function CivicFlowGraph() {
         setEdges((eds) => addEdge({ ...newEdge, animated: false }, eds));
       }
     },
-    [setEdges, nodes, toast]
+    [setEdges, nodes, toast, t]
   );
   
   const onNodeClick = useCallback((_: React.MouseEvent, node: CivicNode) => {
@@ -108,10 +110,10 @@ function CivicFlowGraph() {
       id: `new-${Date.now()}`,
       type: type,
       position: { x: Math.random() * 400, y: Math.random() * 400 },
-      data: { label: `New ${type}`, type: type },
+      data: { label: `${t('newNode')} ${t(type as any)}`, type: type },
     };
     setNodes((nds) => nds.concat(newNode));
-  }, [nodes.length, setNodes]);
+  }, [nodes.length, setNodes, t]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
     setNodes((nds) =>
@@ -151,21 +153,21 @@ function CivicFlowGraph() {
 
       setNodes(nds => [...nds, ...newSuggestionNodes]);
       toast({
-        title: 'AI Analysis Complete',
-        description: `Added ${result.suggestions.length} suggestions to the graph.`,
+        title: t('aiAnalysisComplete'),
+        description: t('addedSuggestions', { count: result.suggestions.length }),
       });
 
     } catch (error) {
       console.error("AI analysis failed:", error);
       toast({
         variant: 'destructive',
-        title: 'AI Analysis Failed',
-        description: 'There was an error generating insights.',
+        title: t('aiAnalysisFailed'),
+        description: t('errorGeneratingInsights'),
       });
     } finally {
       setIsAnalyzing(false);
     }
-  }, [nodes, edges, setNodes, toast]);
+  }, [nodes, edges, setNodes, toast, t]);
 
   return (
     <div className="w-full h-full flex flex-col">

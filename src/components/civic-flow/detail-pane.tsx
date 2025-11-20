@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { NodeIcon, nodeIcons } from './icons';
 import { Separator } from '../ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { useI18n } from '@/hooks/use-i18n';
 
 const formSchema = z.object({
   label: z.string().min(1, 'Label is required'),
@@ -45,6 +46,7 @@ type DetailPaneProps = {
 };
 
 export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: DetailPaneProps) {
+  const { t, tNodeType } = useI18n();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     values: node?.data,
@@ -61,10 +63,10 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
       <div className={className}>
         <Card className="h-full border-0 bg-transparent shadow-none">
           <CardHeader>
-            <CardTitle>No node selected</CardTitle>
+            <CardTitle>{t('noNodeSelected')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">Click on a node to see its details and edit it.</p>
+            <p className="text-sm text-muted-foreground">{t('clickNodeToSeeDetails')}</p>
           </CardContent>
         </Card>
       </div>
@@ -81,14 +83,14 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                 <NodeIcon type={node.data.type} className="h-6 w-6" />
                 <CardTitle className='font-headline'>{node.data.label}</CardTitle>
             </div>
-             <Badge variant="outline" className="w-fit mt-2">{node.data.type}</Badge>
+             <Badge variant="outline" className="w-fit mt-2">{tNodeType(node.data.type)}</Badge>
         </CardHeader>
 
         <div className="px-4">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="discussion">Discussion</TabsTrigger>
-            <TabsTrigger value="history">History</TabsTrigger>
+            <TabsTrigger value="details">{t('details')}</TabsTrigger>
+            <TabsTrigger value="discussion">{t('discussion')}</TabsTrigger>
+            <TabsTrigger value="history">{t('history')}</TabsTrigger>
           </TabsList>
         </div>
         
@@ -100,9 +102,9 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                         name="label"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Label</FormLabel>
+                                <FormLabel>{t('label')}</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Node label..." {...field} />
+                                    <Input placeholder={t('nodeLabelPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -114,16 +116,16 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                         name="type"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Type</FormLabel>
+                            <FormLabel>{t('type')}</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select a node type" />
+                                    <SelectValue placeholder={t('selectNodeTypePlaceholder')} />
                                 </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                     {NodeTypes.map(type => (
-                                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                                        <SelectItem key={type} value={type}>{tNodeType(type)}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -137,9 +139,9 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                         name="description"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Description</FormLabel>
+                                <FormLabel>{t('description')}</FormLabel>
                                 <FormControl>
-                                    <Textarea placeholder="Detailed description..." {...field} />
+                                    <Textarea placeholder={t('detailedDescriptionPlaceholder')} {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -155,13 +157,13 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                           name="severity"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Severity</FormLabel>
+                              <FormLabel>{t('severity')}</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Set severity" /></SelectTrigger></FormControl>
+                                <FormControl><SelectTrigger><SelectValue placeholder={t('setSeverity')} /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                  <SelectItem value="low">Low</SelectItem>
-                                  <SelectItem value="medium">Medium</SelectItem>
-                                  <SelectItem value="high">High</SelectItem>
+                                  <SelectItem value="low">{t('low')}</SelectItem>
+                                  <SelectItem value="medium">{t('medium')}</SelectItem>
+                                  <SelectItem value="high">{t('high')}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </FormItem>
@@ -175,9 +177,9 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                             name="cost"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Cost</FormLabel>
+                                    <FormLabel>{t('cost')}</FormLabel>
                                     <FormControl>
-                                        <Input type="number" placeholder="Est. cost..." {...field} />
+                                        <Input type="number" placeholder={t('costPlaceholder')} {...field} />
                                     </FormControl>
                                 </FormItem>
                             )}
@@ -190,13 +192,13 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                           name="status"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Status</FormLabel>
+                              <FormLabel>{t('status')}</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Set status" /></SelectTrigger></FormControl>
+                                <FormControl><SelectTrigger><SelectValue placeholder={t('setStatus')} /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                  <SelectItem value="idea">Idea</SelectItem>
-                                  <SelectItem value="in-progress">In Progress</SelectItem>
-                                  <SelectItem value="implemented">Implemented</SelectItem>
+                                  <SelectItem value="idea">{t('idea')}</SelectItem>
+                                  <SelectItem value="in-progress">{t('inProgress')}</SelectItem>
+                                  <SelectItem value="implemented">{t('implemented')}</SelectItem>
                                 </SelectContent>
                               </Select>
                             </FormItem>
@@ -207,14 +209,14 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
                 </form>
             </Form>
 
-            <Button variant="destructive" className="w-full mt-8" onClick={() => onNodeDelete(node.id)}>Delete Node</Button>
+            <Button variant="destructive" className="w-full mt-8" onClick={() => onNodeDelete(node.id)}>{t('deleteNode')}</Button>
         </TabsContent>
 
         <TabsContent value="discussion" className="p-4 text-sm text-muted-foreground">
-            <p>Discussion threads and comments will be available here in a future update.</p>
+            <p>{t('discussionFutureUpdate')}</p>
         </TabsContent>
         <TabsContent value="history" className="p-4 text-sm text-muted-foreground">
-            <p>A wiki-style history of changes to this node will be available here.</p>
+            <p>{t('historyFutureUpdate')}</p>
         </TabsContent>
       </Tabs>
     </div>
