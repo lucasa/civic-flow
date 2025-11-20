@@ -31,19 +31,19 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected }: Nod
         colorClass,
         selected && 'ring-2 ring-accent shadow-accent/50'
       )}>
-        <CardHeader className="flex flex-row items-center space-x-3 space-y-0 p-3">
-          <NodeIcon type={data.type} className="h-5 w-5 text-foreground/80" />
-          <CardTitle className="text-sm font-medium font-headline leading-tight truncate">{data.label}</CardTitle>
+        <CardHeader className="flex flex-row items-start space-x-3 space-y-0 p-3">
+          <NodeIcon type={data.type} className="h-5 w-5 text-foreground/80 mt-1 shrink-0" />
+          <CardTitle className="text-sm font-medium font-headline leading-tight whitespace-pre-wrap">{data.label}</CardTitle>
         </CardHeader>
         {data.description && (
              <CardContent className="p-3 pt-0 text-xs text-foreground/70">
-                <p className='line-clamp-2'>{data.description}</p>
+                <p className='whitespace-pre-wrap'>{data.description}</p>
              </CardContent>
         )}
         {data.reason && data.type === 'suggestion' && (
              <CardContent className="p-3 pt-0 text-xs text-foreground/70">
                 <p className='font-bold'>{t('reason')}:</p>
-                <p className='line-clamp-2'>{data.reason}</p>
+                <p className='whitespace-pre-wrap'>{data.reason}</p>
              </CardContent>
         )}
       </Card>
