@@ -36,7 +36,8 @@ export function CustomEdge({
     targetPosition,
   });
 
-  const onEdgeClick = () => {
+  const onEdgeClick = (evt: React.MouseEvent) => {
+    evt.stopPropagation();
     if (data?.onEdgeDelete) {
       data.onEdgeDelete(id);
     } else {
