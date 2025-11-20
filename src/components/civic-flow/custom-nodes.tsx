@@ -37,7 +37,7 @@ const AiHandle = (props: HandleProps & { node: CivicNode }) => {
   const onConnectExistingClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onAIConnectExistingNode) {
-      onAIConnectExistingNode(node);
+      onAIConnectExistingNode(node, handleType);
     }
   }
 

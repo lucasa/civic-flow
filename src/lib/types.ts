@@ -19,7 +19,7 @@ export type NodeData = {
   status?: 'idea' | 'in-progress' | 'implemented';
   reason?: string; // For AI suggestions
   onAISuggestNode?: (node: CivicNode, handleType: 'source' | 'target') => void; // Callback for AI suggestion
-  onAIConnectExistingNode?: (node: CivicNode) => void;
+  onAIConnectExistingNode?: (node: CivicNode, handleType: 'source' | 'target') => void;
 };
 
 export type EdgeData = {

@@ -65,7 +65,7 @@ const initialEdges: CivicEdge[] = [
 function CivicFlowGraph() {
   const { t, tNodeType } = useI18n();
   const { toast } = useToast();
-  const { fitView, setCenter } = useReactFlow();
+  const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
@@ -251,7 +251,7 @@ function CivicFlowGraph() {
 
   }, [nodes, setNodes, setEdges, toast, t, tNodeType]);
 
-  const onAIConnectExistingNode = useCallback(async (sourceNode: CivicNode) => {
+  const onAIConnectExistingNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingConnection') });
     
     // Find nodes that are not the source node and are not already connected to it
@@ -292,8 +292,8 @@ function CivicFlowGraph() {
 
       const newEdge: Edge = {
         id: `e-${sourceNode.id}-${targetNodeId}`,
-        source: sourceNode.id,
-        target: targetNodeId,
+        source: handleType === 'source' ? sourceNode.id : targetNodeId,
+        target: handleType === 'source' ? targetNodeId : sourceNode.id,
         label: connectionLabel,
         type: 'custom',
         animated: true,
