@@ -28,6 +28,7 @@ import { NodeIcon, nodeIcons } from './icons';
 import { Separator } from '../ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   label: z.string().min(1, 'Label is required'),
@@ -60,12 +61,12 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
   
   if (!node) {
     return (
-      <div className={className}>
+      <div className={cn("p-4", className)}>
         <Card className="h-full border-0 bg-transparent shadow-none">
-          <CardHeader>
+          <CardHeader className="p-0">
             <CardTitle>{t('noNodeSelected')}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0 pt-2">
             <p className="text-sm text-muted-foreground">{t('clickNodeToSeeDetails')}</p>
           </CardContent>
         </Card>
@@ -76,7 +77,7 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
   const NodeTypes = Object.keys(nodeIcons) as NodeType[];
 
   return (
-    <div className={className}>
+    <div className={cn("overflow-hidden", className)}>
       <Tabs defaultValue="details" className="h-full flex flex-col">
         <CardHeader className="p-4">
             <div className="flex items-center space-x-2">

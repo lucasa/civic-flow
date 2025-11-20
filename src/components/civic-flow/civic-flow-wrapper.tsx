@@ -24,6 +24,7 @@ import { Toolbar } from './toolbar';
 import { DetailPane } from './detail-pane';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
+import { cn } from '@/lib/utils';
 
 const initialNodes: CivicNode[] = [
   // Problema Central
@@ -365,7 +366,10 @@ function CivicFlowGraph() {
                     <Background gap={16} />
                 </ReactFlow>
             </main>
-            <aside className="w-[350px] shrink-0 border-l bg-card/50 overflow-y-auto">
+            <aside className={cn(
+              "shrink-0 border-l bg-card/50 overflow-y-auto transition-all duration-300",
+              selectedNode ? "w-[350px]" : "w-0 border-l-0"
+            )}>
                 <DetailPane node={selectedNode} onNodeUpdate={onNodeUpdate} onNodeDelete={onNodeDelete} />
             </aside>
         </div>
