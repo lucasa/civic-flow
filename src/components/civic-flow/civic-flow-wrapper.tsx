@@ -40,7 +40,7 @@ const initialEdges: CivicEdge[] = [
 function CivicFlowGraph() {
   const { t } = useI18n();
   const { toast } = useToast();
-  const { setViewport } = useReactFlow();
+  const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
@@ -96,12 +96,12 @@ function CivicFlowGraph() {
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges, direction);
       setNodes([...layoutedNodes]);
       setEdges([...layoutedEdges]);
-      // Optional: fit view after layout
-      // setTimeout(() => {
-      //   fitView();
-      // }, 100);
+      
+      setTimeout(() => {
+        fitView({ duration: 500, padding: 0.1 });
+      }, 100);
     },
-    [nodes, edges, setNodes, setEdges]
+    [nodes, edges, setNodes, setEdges, fitView]
   );
 
   const onAddNode = useCallback((type: NodeType) => {

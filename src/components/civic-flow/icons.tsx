@@ -9,6 +9,7 @@ import {
   LocateFixed,
   Wand2,
   LucideProps,
+  Rows3,
 } from 'lucide-react';
 import type { NodeType } from '@/lib/types';
 

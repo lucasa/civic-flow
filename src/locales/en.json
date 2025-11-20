@@ -48,5 +48,6 @@
   "implemented": "Implemented",
   "deleteNode": "Delete Node",
   "discussionFutureUpdate": "Discussion threads and comments will be available here in a future update.",
-  "historyFutureUpdate": "A wiki-style history of changes to this node will be available here."
+  "historyFutureUpdate": "A wiki-style history of changes to this node will be available here.",
+  "autoLayout": "Auto Layout"
 }

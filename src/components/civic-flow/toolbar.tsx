@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Layout, Wand2, Bot, Languages } from "lucide-react"
+import { Plus, Layout, Wand2, Bot, Languages, Rows3 } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -42,18 +42,10 @@ export function Toolbar({ onAddNode, onLayout, onAnalyze, isAnalyzing }: Toolbar
             </DropdownMenuContent>
         </DropdownMenu>
         
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                    <Layout className="mr-2 h-4 w-4" />
-                    {t('layout')}
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => onLayout('TB')}>{t('vertical')}</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onLayout('LR')}>{t('horizontal')}</DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <Button variant="outline" onClick={() => onLayout('TB')}>
+            <Rows3 className="mr-2 h-4 w-4" />
+            {t('autoLayout')}
+        </Button>
 
         <Button onClick={onAnalyze} disabled={isAnalyzing}>
             {isAnalyzing ? <Bot className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
