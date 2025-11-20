@@ -194,7 +194,7 @@ function CivicFlowGraph() {
     }
   }, [nodes, edges, setNodes, toast, t]);
 
-  const onAISuggestNode = useCallback(async (sourceNode: CivicNode) => {
+  const onAISuggestNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiGenerating'), description: t('aiGeneratingDesc') });
     try {
       const result = await suggestNextNode({
@@ -212,7 +212,10 @@ function CivicFlowGraph() {
       const newNode: CivicNode = {
         id: `ai-${Date.now()}`,
         type: suggestedNode.type,
-        position: { x: sourceNode.position.x + 300, y: sourceNode.position.y }, // Position relative to source
+        position: { 
+          x: sourceNode.position.x + (handleType === 'source' ? 300 : -300), 
+          y: sourceNode.position.y 
+        },
         data: {
           ...suggestedNode,
           label: suggestedNode.label,
@@ -222,8 +225,8 @@ function CivicFlowGraph() {
 
       const newEdge: Edge = {
         id: `e-${sourceNode.id}-${newNode.id}`,
-        source: sourceNode.id,
-        target: newNode.id,
+        source: handleType === 'source' ? sourceNode.id : newNode.id,
+        target: handleType === 'source' ? newNode.id : sourceNode.id,
         label: connectionLabel,
         type: 'custom',
         animated: true,

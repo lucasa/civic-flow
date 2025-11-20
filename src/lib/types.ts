@@ -18,7 +18,7 @@ export type NodeData = {
   cost?: number;
   status?: 'idea' | 'in-progress' | 'implemented';
   reason?: string; // For AI suggestions
-  onAISuggestNode?: (node: CivicNode) => void; // Callback for AI suggestion
+  onAISuggestNode?: (node: CivicNode, handleType: 'source' | 'target') => void; // Callback for AI suggestion
   onAIConnectExistingNode?: (node: CivicNode) => void;
 };
 

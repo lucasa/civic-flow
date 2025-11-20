@@ -23,14 +23,14 @@ const nodeColorClasses: Record<string, string> = {
 };
 
 const AiHandle = (props: HandleProps & { node: CivicNode }) => {
-  const { node } = props;
+  const { node, type: handleType } = props;
   const { t } = useI18n();
   const { onAISuggestNode, onAIConnectExistingNode } = node.data;
 
   const onSuggestClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (onAISuggestNode) {
-      onAISuggestNode(node);
+      onAISuggestNode(node, handleType);
     }
   };
 
