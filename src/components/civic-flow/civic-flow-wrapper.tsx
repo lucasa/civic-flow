@@ -226,6 +226,32 @@ function CivicFlowGraph() {
     setEdges(eds => eds.filter(e => e.id !== id));
   }, [setEdges]);
 
+  const onSave = useCallback(() => {
+    const saveData = {
+      nodes: nodes.map(node => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { onAISuggestNode, ...restData } = node.data;
+        return {
+          ...node,
+          data: restData
+        };
+      }),
+      edges: edges,
+    };
+    const jsonString = JSON.stringify(saveData, null, 2);
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'projeto.civicflow';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({
+      title: t('projectSaved'),
+      description: t('projectSavedDesc'),
+    });
+  }, [nodes, edges, t, toast]);
+
   // Pass the onAISuggestNode to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
     ...n,
@@ -245,7 +271,7 @@ function CivicFlowGraph() {
 
   return (
     <div className="w-full h-full flex flex-col">
-        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
+        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} onSave={onSave} isAnalyzing={isAnalyzing} />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">
                 <ReactFlow

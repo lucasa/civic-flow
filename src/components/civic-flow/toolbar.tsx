@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Layout, Wand2, Bot, Languages, Rows3 } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -19,10 +19,11 @@ type ToolbarProps = {
   onAddNode: (type: NodeType) => void;
   onLayout: (direction: 'TB' | 'LR') => void;
   onAnalyze: () => void;
+  onSave: () => void;
   isAnalyzing: boolean;
 };
 
-export function Toolbar({ onAddNode, onLayout, onAnalyze, isAnalyzing }: ToolbarProps) {
+export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, isAnalyzing }: ToolbarProps) {
     const { t, changeLanguage, tNodeType } = useI18n();
     const nodeTypes = Object.keys(nodeIcons).filter(t => t !== 'suggestion') as NodeType[];
   return (
@@ -70,6 +71,11 @@ export function Toolbar({ onAddNode, onLayout, onAnalyze, isAnalyzing }: Toolbar
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button variant="outline" onClick={onSave}>
+          <Save className="mr-2 h-4 w-4" />
+          {t('save')}
+        </Button>
       </div>
     </div>
   );

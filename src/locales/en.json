@@ -53,5 +53,8 @@
   "aiGenerating": "AI is generating...",
   "aiGeneratingDesc": "Please wait while the AI suggests the next node.",
   "addedNewNode": "Added a new '{{type}}' node.",
-  "couldNotSuggestNode": "The AI could not suggest a new node."
+  "couldNotSuggestNode": "The AI could not suggest a new node.",
+  "save": "Save",
+  "projectSaved": "Project Saved",
+  "projectSavedDesc": "Your project has been saved as a .civicflow file."
 }
