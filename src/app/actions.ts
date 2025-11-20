@@ -1,8 +1,10 @@
 'use server';
 
 import { generateMissingNodes as generateMissingNodesFlow } from '@/ai/flows/generate-missing-nodes';
+import { suggestNextNode as suggestNextNodeFlow } from '@/ai/flows/suggest-next-node';
 import { suggestSemanticConnection as suggestSemanticConnectionFlow } from '@/ai/flows/suggest-semantic-connection';
 import type { GenerateMissingNodesInput, GenerateMissingNodesOutput } from '@/ai/flows/generate-missing-nodes';
+import type { SuggestNextNodeInput, SuggestNextNodeOutput } from '@/ai/flows/suggest-next-node';
 import type { SuggestSemanticConnectionInput, SuggestSemanticConnectionOutput } from '@/ai/flows/suggest-semantic-connection';
 
 export async function suggestSemanticConnection(input: SuggestSemanticConnectionInput): Promise<SuggestSemanticConnectionOutput> {
@@ -13,4 +15,9 @@ export async function suggestSemanticConnection(input: SuggestSemanticConnection
 export async function generateMissingNodes(input: GenerateMissingNodesInput): Promise<GenerateMissingNodesOutput> {
   // In a real app, add validation and error handling
   return generateMissingNodesFlow(input);
+}
+
+export async function suggestNextNode(input: SuggestNextNodeInput): Promise<SuggestNextNodeOutput> {
+  // In a real app, add validation and error handling
+  return suggestNextNodeFlow(input);
 }

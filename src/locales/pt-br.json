@@ -49,5 +49,9 @@
   "deleteNode": "Excluir Nó",
   "discussionFutureUpdate": "Tópicos de discussão e comentários estarão disponíveis aqui em uma futura atualização.",
   "historyFutureUpdate": "Um histórico no estilo wiki das alterações neste nó estará disponível aqui.",
-  "autoLayout": "Auto Layout"
+  "autoLayout": "Auto Layout",
+  "aiGenerating": "A IA está gerando...",
+  "aiGeneratingDesc": "Aguarde enquanto a IA sugere o próximo nó.",
+  "addedNewNode": "Adicionado um novo nó '{{type}}'.",
+  "couldNotSuggestNode": "A IA não conseguiu sugerir um novo nó."
 }

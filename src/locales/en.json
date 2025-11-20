@@ -49,5 +49,9 @@
   "deleteNode": "Delete Node",
   "discussionFutureUpdate": "Discussion threads and comments will be available here in a future update.",
   "historyFutureUpdate": "A wiki-style history of changes to this node will be available here.",
-  "autoLayout": "Auto Layout"
+  "autoLayout": "Auto Layout",
+  "aiGenerating": "AI is generating...",
+  "aiGeneratingDesc": "Please wait while the AI suggests the next node.",
+  "addedNewNode": "Added a new '{{type}}' node.",
+  "couldNotSuggestNode": "The AI could not suggest a new node."
 }

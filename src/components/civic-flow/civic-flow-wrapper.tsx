@@ -1,7 +1,7 @@
 'use client';
 import 'reactflow/dist/style.css';
 
-import React, { useState, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import ReactFlow, {
   ReactFlowProvider,
   useNodesState,
@@ -15,7 +15,7 @@ import ReactFlow, {
   type Edge,
 } from 'reactflow';
 
-import { generateMissingNodes, suggestSemanticConnection } from '@/app/actions';
+import { generateMissingNodes, suggestSemanticConnection, suggestNextNode } from '@/app/actions';
 import { getLayoutedElements } from '@/lib/graph-utils';
 import type { CivicNode, CivicEdge, NodeData, NodeType } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
@@ -38,7 +38,7 @@ const initialEdges: CivicEdge[] = [
 ];
 
 function CivicFlowGraph() {
-  const { t } = useI18n();
+  const { t, tNodeType } = useI18n();
   const { toast } = useToast();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -97,7 +97,7 @@ function CivicFlowGraph() {
       setNodes([...layoutedNodes]);
       setEdges([...layoutedEdges]);
       
-      setTimeout(() => {
+      window.setTimeout(() => {
         fitView({ duration: 500, padding: 0.1 });
       }, 100);
     },
@@ -105,7 +105,6 @@ function CivicFlowGraph() {
   );
 
   const onAddNode = useCallback((type: NodeType) => {
-    const newNodeId = (nodes.length + 1).toString()
     const newNode: CivicNode = {
       id: `new-${Date.now()}`,
       type: type,
@@ -113,7 +112,7 @@ function CivicFlowGraph() {
       data: { label: `${t('newNode')} ${t(type as any)}`, type: type },
     };
     setNodes((nds) => nds.concat(newNode));
-  }, [nodes.length, setNodes, t]);
+  }, [setNodes, t]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
     setNodes((nds) =>
@@ -169,13 +168,75 @@ function CivicFlowGraph() {
     }
   }, [nodes, edges, setNodes, toast, t]);
 
+  const onAISuggestNode = useCallback(async (sourceNode: CivicNode) => {
+    toast({ title: t('aiGenerating'), description: t('aiGeneratingDesc') });
+    try {
+      const result = await suggestNextNode({
+        sourceNode: {
+          id: sourceNode.id,
+          type: sourceNode.data.type,
+          label: sourceNode.data.label,
+          description: sourceNode.data.description,
+        },
+        existingNodeIds: nodes.map(n => n.id),
+      });
+
+      const { suggestedNode, connectionLabel } = result;
+
+      const newNode: CivicNode = {
+        id: `ai-${Date.now()}`,
+        type: suggestedNode.type,
+        position: { x: sourceNode.position.x + 300, y: sourceNode.position.y }, // Position relative to source
+        data: {
+          ...suggestedNode,
+          label: suggestedNode.label,
+          type: suggestedNode.type,
+        },
+      };
+
+      const newEdge: Edge = {
+        id: `e-${sourceNode.id}-${newNode.id}`,
+        source: sourceNode.id,
+        target: newNode.id,
+        label: connectionLabel,
+        type: 'smoothstep',
+        animated: true,
+      };
+      
+      setNodes((nds) => nds.concat(newNode));
+      setEdges((eds) => addEdge(newEdge, eds));
+      toast({
+        title: t('aiSuggestion'),
+        description: t('addedNewNode', { type: tNodeType(newNode.data.type) }),
+      });
+
+    } catch (error) {
+      console.error("AI node suggestion failed:", error);
+      toast({
+        variant: 'destructive',
+        title: t('aiError'),
+        description: t('couldNotSuggestNode'),
+      });
+    }
+
+  }, [nodes, setNodes, setEdges, toast, t, tNodeType]);
+
+  // Pass the onAISuggestNode to nodeTypes through the data object
+  const augmentedNodes = nodes.map(n => ({
+    ...n,
+    data: {
+      ...n.data,
+      onAISuggestNode,
+    }
+  }))
+
   return (
     <div className="w-full h-full flex flex-col">
         <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">
                 <ReactFlow
-                    nodes={nodes}
+                    nodes={augmentedNodes}
                     edges={edges}
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
