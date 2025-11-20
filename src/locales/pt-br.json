@@ -61,5 +61,12 @@
   "projectLoaded": "Projeto Carregado",
   "projectLoadedDesc": "Seu projeto foi carregado com sucesso.",
   "importError": "Erro na Importação",
-  "importErrorDesc": "Falha ao carregar o arquivo do projeto. Verifique o formato do arquivo."
+  "importErrorDesc": "Falha ao carregar o arquivo do projeto. Verifique o formato do arquivo.",
+  "suggestNewNode": "Sugerir novo nó",
+  "connectToExisting": "Conectar a existente",
+  "aiAnalyzing": "A IA está analisando...",
+  "aiAnalyzingConnection": "Aguarde enquanto a IA analisa possíveis conexões.",
+  "noNodesToConnect": "Não há nós disponíveis para conectar.",
+  "noConnectionSuggestion": "A IA não encontrou uma conexão lógica.",
+  "suggestedConnectionTo": "Conexão sugerida com '{{label}}'"
 }

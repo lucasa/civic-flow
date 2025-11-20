@@ -15,7 +15,7 @@ import ReactFlow, {
   type Edge,
 } from 'reactflow';
 
-import { generateMissingNodes, suggestSemanticConnection, suggestNextNode } from '@/app/actions';
+import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
 import { getLayoutedElements } from '@/lib/graph-utils';
 import type { CivicNode, CivicEdge, NodeData, NodeType } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
@@ -65,7 +65,7 @@ const initialEdges: CivicEdge[] = [
 function CivicFlowGraph() {
   const { t, tNodeType } = useI18n();
   const { toast } = useToast();
-  const { fitView } = useReactFlow();
+  const { fitView, setCenter } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
@@ -119,7 +119,7 @@ function CivicFlowGraph() {
 
   const onLayout = useCallback(
     (direction: 'TB' | 'LR') => {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges, direction);
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges, { direction });
       setNodes([...layoutedNodes]);
       setEdges([...layoutedEdges]);
       
@@ -248,6 +248,74 @@ function CivicFlowGraph() {
 
   }, [nodes, setNodes, setEdges, toast, t, tNodeType]);
 
+  const onAIConnectExistingNode = useCallback(async (sourceNode: CivicNode) => {
+    toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingConnection') });
+    
+    // Find nodes that are not the source node and are not already connected to it
+    const connectedNodeIds = new Set(edges.flatMap(e => e.source === sourceNode.id ? [e.target] : (e.target === sourceNode.id ? [e.source] : [])));
+    const potentialTargetNodes = nodes
+        .filter(n => n.id !== sourceNode.id && !connectedNodeIds.has(n.id))
+        .map(n => ({ id: n.id, type: n.data.type, label: n.data.label, description: n.data.description }));
+
+    if (potentialTargetNodes.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: t('aiError'),
+        description: t('noNodesToConnect'),
+      });
+      return;
+    }
+
+    try {
+      const result = await suggestExistingConnection({
+        sourceNode: {
+          id: sourceNode.id,
+          type: sourceNode.data.type,
+          label: sourceNode.data.label,
+          description: sourceNode.data.description,
+        },
+        potentialTargetNodes,
+      });
+
+      const { targetNodeId, connectionLabel, reason } = result;
+
+      if (!targetNodeId) {
+        toast({
+          title: t('aiSuggestion'),
+          description: t('noConnectionSuggestion'),
+        });
+        return;
+      }
+
+      const newEdge: Edge = {
+        id: `e-${sourceNode.id}-${targetNodeId}`,
+        source: sourceNode.id,
+        target: targetNodeId,
+        label: connectionLabel,
+        type: 'custom',
+        animated: true,
+        data: {},
+      };
+
+      setEdges((eds) => addEdge(newEdge, eds));
+      
+      const targetNode = nodes.find(n => n.id === targetNodeId);
+      toast({
+        title: t('aiSuggestion'),
+        description: t('suggestedConnectionTo', { label: targetNode?.data.label || 'nó' }) + ` (${reason})`,
+      });
+
+    } catch (error) {
+      console.error("AI existing connection suggestion failed:", error);
+      toast({
+        variant: 'destructive',
+        title: t('aiError'),
+        description: t('couldNotSuggestConnection'),
+      });
+    }
+
+  }, [nodes, edges, setEdges, toast, t]);
+
   const onEdgeDelete = useCallback((id: string) => {
     setEdges(eds => eds.filter(e => e.id !== id));
   }, [setEdges]);
@@ -256,7 +324,7 @@ function CivicFlowGraph() {
     const saveData = {
       nodes: nodes.map(node => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { onAISuggestNode, ...restData } = node.data;
+        const { onAISuggestNode, onAIConnectExistingNode, ...restData } = node.data;
         return {
           ...node,
           data: restData
@@ -319,12 +387,13 @@ function CivicFlowGraph() {
     }
   }, [setNodes, setEdges, toast, t, fitView]);
 
-  // Pass the onAISuggestNode to nodeTypes through the data object
+  // Pass the AI callbacks to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
     ...n,
     data: {
       ...n.data,
       onAISuggestNode,
+      onAIConnectExistingNode,
     }
   }))
 

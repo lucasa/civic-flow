@@ -8,8 +8,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '../ui/button';
-import { Wand2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Wand2, Link } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const nodeColorClasses: Record<string, string> = {
     problem: 'bg-red-900/50 border-red-500',
@@ -24,7 +24,8 @@ const nodeColorClasses: Record<string, string> = {
 
 const AiHandle = (props: HandleProps & { node: CivicNode }) => {
   const { node } = props;
-  const { onAISuggestNode } = node.data;
+  const { t } = useI18n();
+  const { onAISuggestNode, onAIConnectExistingNode } = node.data;
 
   const onSuggestClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -33,23 +34,62 @@ const AiHandle = (props: HandleProps & { node: CivicNode }) => {
     }
   };
 
+  const onConnectExistingClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onAIConnectExistingNode) {
+      onAIConnectExistingNode(node);
+    }
+  }
+
+  const getTooltipPosition = () => {
+    switch (props.position) {
+      case Position.Top: return { top: -32, left: '50%', transform: 'translateX(-50%)' };
+      case Position.Bottom: return { bottom: -32, left: '50%', transform: 'translateX(-50%)' };
+      case Position.Left: return { left: -32, top: '50%', transform: 'translateY(-50%)' };
+      case Position.Right: return { right: -32, top: '50%', transform: 'translateY(-50%)' };
+    }
+  }
+
   return (
     <div className={cn("group relative", props.className)}>
         <Handle {...props} className="!bg-primary transition-all group-hover:scale-125" />
-        <Button 
-            size="icon"
-            variant="ghost"
-            className="absolute z-10 h-6 w-6 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
-            style={
-                props.position === Position.Top ? { top: -32, left: '50%', transform: 'translateX(-50%)' } :
-                props.position === Position.Bottom ? { bottom: -32, left: '50%', transform: 'translateX(-50%)' } :
-                props.position === Position.Left ? { left: -32, top: '50%', transform: 'translateY(-50%)' } :
-                { right: -32, top: '50%', transform: 'translateY(-50%)' }
-            }
-            onClick={onSuggestClick}
+        <div 
+          className="absolute z-10 flex gap-1 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
+          style={getTooltipPosition()}
         >
-            <Wand2 className="h-4 w-4" />
-        </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                    size="icon"
+                    variant="ghost"
+                    className="h-6 w-6"
+                    onClick={onSuggestClick}
+                >
+                    <Wand2 className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('suggestNewNode')}</p>
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button 
+                    size="icon"
+                    variant="ghost"
+                    className="h-6 w-6"
+                    onClick={onConnectExistingClick}
+                >
+                    <Link className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('connectToExisting')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
     </div>
   )
 }
@@ -66,7 +106,7 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }:
     <>
       <AiHandle type="target" position={targetPosition || Position.Top} node={node} />
       <Card className={cn(
-        "w-[200px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
+        "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
         colorClass,
         selected && 'ring-2 ring-accent shadow-accent/50'
       )}>

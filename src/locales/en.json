@@ -61,5 +61,12 @@
   "projectLoaded": "Project Loaded",
   "projectLoadedDesc": "Your project has been successfully loaded.",
   "importError": "Import Error",
-  "importErrorDesc": "Failed to load the project file. Please check the file format."
+  "importErrorDesc": "Failed to load the project file. Please check the file format.",
+  "suggestNewNode": "Suggest new node",
+  "connectToExisting": "Connect to existing",
+  "aiAnalyzing": "AI is analyzing...",
+  "aiAnalyzingConnection": "Please wait while the AI analyzes possible connections.",
+  "noNodesToConnect": "There are no available nodes to connect to.",
+  "noConnectionSuggestion": "The AI could not find a logical connection.",
+  "suggestedConnectionTo": "Suggested connection to '{{label}}'"
 }
