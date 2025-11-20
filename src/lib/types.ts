@@ -21,5 +21,9 @@ export type NodeData = {
   onAISuggestNode?: (node: CivicNode) => void; // Callback for AI suggestion
 };
 
+export type EdgeData = {
+    onEdgeDelete?: (id: string) => void;
+}
+
 export type CivicNode = Node<NodeData>;
-export type CivicEdge = Edge;
+export type CivicEdge = Edge<EdgeData>;

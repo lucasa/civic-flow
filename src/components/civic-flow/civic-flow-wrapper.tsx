@@ -19,6 +19,7 @@ import { generateMissingNodes, suggestSemanticConnection, suggestNextNode } from
 import { getLayoutedElements } from '@/lib/graph-utils';
 import type { CivicNode, CivicEdge, NodeData, NodeType } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
+import { edgeTypes } from './custom-edges';
 import { Toolbar } from './toolbar';
 import { DetailPane } from './detail-pane';
 import { useToast } from '@/hooks/use-toast';
@@ -32,9 +33,9 @@ const initialNodes: CivicNode[] = [
 ];
 
 const initialEdges: CivicEdge[] = [
-  { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'smoothstep', animated: true },
-  { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'smoothstep', animated: true },
-  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'smoothstep' },
+  { id: 'e2-1', source: '2', target: '1', label: 'causa', type: 'custom', animated: true },
+  { id: 'e3-1', source: '3', target: '1', label: 'causa', type: 'custom', animated: true },
+  { id: 'e4-2', source: '4', target: '2', label: 'mitiga', type: 'custom' },
 ];
 
 function CivicFlowGraph() {
@@ -48,7 +49,7 @@ function CivicFlowGraph() {
   
   const onConnect = useCallback(
     async (params: Connection) => {
-      const newEdge = { ...params, type: 'smoothstep', animated: true };
+      const newEdge = { ...params, type: 'custom', animated: true };
       
       const sourceNode = nodes.find(n => n.id === params.source);
       const targetNode = nodes.find(n => n.id === params.target);
@@ -199,7 +200,7 @@ function CivicFlowGraph() {
         source: sourceNode.id,
         target: newNode.id,
         label: connectionLabel,
-        type: 'smoothstep',
+        type: 'custom',
         animated: true,
       };
       
@@ -221,6 +222,10 @@ function CivicFlowGraph() {
 
   }, [nodes, setNodes, setEdges, toast, t, tNodeType]);
 
+  const onEdgeDelete = useCallback((id: string) => {
+    setEdges(eds => eds.filter(e => e.id !== id));
+  }, [setEdges]);
+
   // Pass the onAISuggestNode to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
     ...n,
@@ -230,6 +235,14 @@ function CivicFlowGraph() {
     }
   }))
 
+  const augmentedEdges = edges.map(e => ({
+    ...e,
+    data: {
+      ...e.data,
+      onEdgeDelete,
+    }
+  }));
+
   return (
     <div className="w-full h-full flex flex-col">
         <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} isAnalyzing={isAnalyzing} />
@@ -237,13 +250,14 @@ function CivicFlowGraph() {
             <main className="flex-grow h-full">
                 <ReactFlow
                     nodes={augmentedNodes}
-                    edges={edges}
+                    edges={augmentedEdges}
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
                     onNodeClick={onNodeClick}
                     onPaneClick={onPaneClick}
                     nodeTypes={nodeTypes}
+                    edgeTypes={edgeTypes}
                     fitView
                     className="bg-background"
                 >
