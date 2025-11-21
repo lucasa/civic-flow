@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { MissingNodeSuggestionSchema } from '@/lib/types';
+import { MissingNodeSuggestionSchema } from '@/lib/types';
 
 
 // Define Zod schema for a single node
