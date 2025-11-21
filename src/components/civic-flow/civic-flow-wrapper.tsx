@@ -67,7 +67,7 @@ const initialEdges: CivicEdge[] = [
 ];
 
 function CivicFlowGraph() {
-  const { t } = useI18n();
+  const { t, tNodeType } = useI18n();
   const { toast } = useToast();
   const { fitView } = useReactFlow();
 
@@ -83,7 +83,7 @@ function CivicFlowGraph() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const isUndo = (isMac ? event.metaKey : event.ctrlKey) && event.key === 'z';
+      const isUndo = (isMac ? event.metaKey : event.ctrlKey) && event.key === 'z' && !event.shiftKey;
       const isRedo = (isMac ? event.metaKey : event.ctrlKey) && (event.shiftKey && event.key === 'z' || event.key === 'y');
 
       if (isUndo) {
@@ -180,11 +180,10 @@ function CivicFlowGraph() {
         fitView({ duration: 500, padding: 0.1 });
       }, 100);
     },
-    [graphState, setGraphState, fitView]
+    [graphState.nodes, graphState.edges, setGraphState, fitView]
   );
 
   const onAddNode = useCallback((type: NodeType) => {
-    const { t, tNodeType } = useI18n();
     const newNode: CivicNode = {
       id: `new-${Date.now()}`,
       type: type,
@@ -192,7 +191,7 @@ function CivicFlowGraph() {
       data: { label: `${t('newNode')} ${tNodeType(type)}`, type: type },
     };
     setGraphState({ nodes: graphState.nodes.concat(newNode), edges: graphState.edges });
-  }, [setGraphState, graphState, useI18n]);
+  }, [setGraphState, graphState, t, tNodeType]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
     const newNodes = graphState.nodes.map((node) => (node.id === id ? { ...node, data: { ...node.data, ...data } } : node))
@@ -224,6 +223,7 @@ function CivicFlowGraph() {
       
       if (result.suggestions.length === 0) {
         toast({ title: t('aiAnalysisComplete'), description: t('noNewInsights') });
+        setIsAnalyzing(false);
         return;
       }
       
@@ -294,7 +294,6 @@ function CivicFlowGraph() {
 
     if (potentialTargetNodes.length === 0) {
       toast({
-        variant: 'destructive',
         title: t('aiError'),
         description: t('noNodesToConnect'),
       });
@@ -464,26 +463,14 @@ function CivicFlowGraph() {
   }, [setGraphState, graphState]);
 
   const onSave = useCallback(() => {
-    // First, ensure any data being edited in the detail pane is submitted
     if (detailPaneRef.current) {
         detailPaneRef.current.submit();
     }
     
-    // Use a short timeout to allow state to update before saving
     setTimeout(() => {
-        const currentNodes = graphState.nodes;
-        const currentEdges = graphState.edges;
-
         const saveData = {
-            nodes: currentNodes.map((node: CivicNode) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { onAISuggestNode, onAIConnectExistingNode, ...restData } = node.data;
-                return {
-                ...node,
-                data: restData,
-                };
-            }),
-            edges: currentEdges,
+            nodes: graphState.nodes,
+            edges: graphState.edges,
             aiHistory: aiHistory,
         };
         const jsonString = JSON.stringify(saveData, null, 2);
