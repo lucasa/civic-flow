@@ -5,6 +5,9 @@ import { type Edge, Position } from 'reactflow';
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
 
+const DEFAULT_WIDTH = 250;
+const DEFAULT_HEIGHT = 150;
+
 export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: { direction: 'TB' | 'LR' }) => {
   const { direction } = options;
   const isHorizontal = direction === 'LR';
@@ -15,10 +18,8 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
   g.setDefaultEdgeLabel(() => ({}));
 
   nodes.forEach((node) => {
-    // Use node dimensions if available, otherwise use defaults
-    const nodeWidth = node.width || 200;
-    const nodeHeight = node.height || 100;
-    g.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+    // Use default dimensions for layout calculation
+    g.setNode(node.id, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT });
   });
 
   edges.forEach((edge) => {
@@ -33,12 +34,9 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
         node.targetPosition = isHorizontal ? Position.Left : Position.Top;
         node.sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
         
-        const nodeWidth = node.width || 200;
-        const nodeHeight = node.height || 80;
-
         node.position = {
-            x: nodeWithPosition.x - nodeWidth / 2,
-            y: nodeWithPosition.y - nodeHeight / 2,
+            x: nodeWithPosition.x - DEFAULT_WIDTH / 2,
+            y: nodeWithPosition.y - DEFAULT_HEIGHT / 2,
         };
     }
     return node;
