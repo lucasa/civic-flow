@@ -66,7 +66,7 @@ const initialEdges: CivicEdge[] = [
 ];
 
 function CivicFlowGraph() {
-  const { t, tNodeType } = useI18n();
+  const { t } = useI18n();
   const { toast } = useToast();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -143,6 +143,7 @@ function CivicFlowGraph() {
   );
 
   const onAddNode = useCallback((type: NodeType) => {
+    const { t, tNodeType } = useI18n();
     const newNode: CivicNode = {
       id: `new-${Date.now()}`,
       type: type,
@@ -150,7 +151,7 @@ function CivicFlowGraph() {
       data: { label: `${t('newNode')} ${tNodeType(type)}`, type: type },
     };
     setNodes((nds) => nds.concat(newNode));
-  }, [setNodes, t, tNodeType]);
+  }, [setNodes, useI18n]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
     setNodes((nds) =>
@@ -426,6 +427,7 @@ function CivicFlowGraph() {
         };
       }),
       edges: edges,
+      aiHistory: aiHistory,
     };
     const jsonString = JSON.stringify(saveData, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
@@ -439,7 +441,7 @@ function CivicFlowGraph() {
       title: t('projectSaved'),
       description: t('projectSavedDesc'),
     });
-  }, [nodes, edges, t, toast]);
+  }, [nodes, edges, aiHistory, t, toast]);
 
   const onImportClick = useCallback(() => {
     importInputRef.current?.click();
@@ -456,6 +458,11 @@ function CivicFlowGraph() {
           if (data.nodes && data.edges) {
             setNodes(data.nodes);
             setEdges(data.edges);
+            if (data.aiHistory) {
+              setAiHistory(data.aiHistory);
+            } else {
+              setAiHistory([]);
+            }
             toast({
               title: t('projectLoaded'),
               description: t('projectLoadedDesc'),
@@ -480,7 +487,7 @@ function CivicFlowGraph() {
     if(event.target) {
         event.target.value = '';
     }
-  }, [setNodes, setEdges, toast, t, fitView]);
+  }, [setNodes, setEdges, setAiHistory, toast, t, fitView]);
 
   // Pass the AI callbacks to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
