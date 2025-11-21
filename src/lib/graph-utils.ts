@@ -30,16 +30,19 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
 
   const layoutedNodes = nodes.map((node) => {
     const nodeWithPosition = g.node(node.id);
+    // We create a new object to ensure React detects the change
+    const newNode = { ...node };
+
     if (nodeWithPosition) {
-        node.targetPosition = isHorizontal ? Position.Left : Position.Top;
-        node.sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
+        newNode.targetPosition = isHorizontal ? Position.Left : Position.Top;
+        newNode.sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
         
-        node.position = {
+        newNode.position = {
             x: nodeWithPosition.x - DEFAULT_WIDTH / 2,
             y: nodeWithPosition.y - DEFAULT_HEIGHT / 2,
         };
     }
-    return node;
+    return newNode;
   });
 
   return { nodes: layoutedNodes, edges };
