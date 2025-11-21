@@ -51,7 +51,7 @@
   "historyFutureUpdate": "A wiki-style history of changes to this node will be available here.",
   "autoLayout": "Auto Layout",
   "aiGenerating": "AI is generating...",
-  "aiGeneratingDesc": "Please wait while the AI suggests the next node.",
+  "aiGeneratingDesc": "Please wait while the AI generates suggestions.",
   "addedNewNode": "Added a new '{{type}}' node.",
   "couldNotSuggestNode": "The AI could not suggest a new node.",
   "save": "Save",
@@ -68,5 +68,15 @@
   "aiAnalyzingConnection": "Please wait while the AI analyzes possible connections.",
   "noNodesToConnect": "There are no available nodes to connect to.",
   "noConnectionSuggestion": "The AI could not find a logical connection.",
-  "suggestedConnectionTo": "Suggested connection to '{{label}}'"
+  "suggestedConnectionTo": "Suggested connection to '{{label}}'",
+  "noNewNodeSuggestion": "The AI could not find any relevant new node to suggest.",
+  "aiSuggestionsApplied": "AI Suggestions Applied",
+  "aiSuggestionsAppliedDesc": "{{count}} suggestions have been applied to the graph.",
+  "aiNodeSuggestions": "AI Node Suggestions",
+  "selectSuggestionsToApply": "Select one or more suggestions to apply to the graph.",
+  "apply": "Apply",
+  "cancel": "Cancel",
+  "connectionTo": "Connection to",
+  "newNodeSuggestion": "New node suggestion",
+  "aiConnectionSuggestions": "AI Connection Suggestions"
 }

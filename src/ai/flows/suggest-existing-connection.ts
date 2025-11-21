@@ -24,11 +24,16 @@ const SuggestExistingConnectionInputSchema = z.object({
 });
 export type SuggestExistingConnectionInput = z.infer<typeof SuggestExistingConnectionInputSchema>;
 
-const SuggestExistingConnectionOutputSchema = z.object({
+const ConnectionSuggestionSchema = z.object({
   targetNodeId: z.string().describe("The ID of the suggested target node from the potential targets."),
   connectionLabel: z.string().describe('The label for the edge connecting the source and target nodes (e.g., "causes", "mitigates").'),
   reason: z.string().describe("The reasoning behind why this connection is suggested."),
 });
+
+const SuggestExistingConnectionOutputSchema = z.object({
+  suggestions: z.array(ConnectionSuggestionSchema).describe("An array of suggested connections to existing nodes."),
+});
+
 export type SuggestExistingConnectionOutput = z.infer<typeof SuggestExistingConnectionOutputSchema>;
 
 export async function suggestExistingConnection(
@@ -42,7 +47,7 @@ const prompt = ai.definePrompt({
   input: { schema: SuggestExistingConnectionInputSchema },
   output: { schema: SuggestExistingConnectionOutputSchema },
   prompt: `You are an expert in systems thinking and causal analysis.
-Given a source node and a list of potential target nodes in a causal graph, your task is to identify the most logical existing node to connect to the source node.
+Given a source node and a list of potential target nodes in a causal graph, your task is to identify up to 3 logical existing nodes to connect to the source node.
 
 The source node is:
 - ID: {{sourceNode.id}}
@@ -58,8 +63,8 @@ Here are the potential target nodes:
 - Description: "{{description}}"
 {{/each}}
 
-Analyze the relationships and suggest a connection to one of the target nodes. Provide the ID of the chosen target node, a suitable label for the connection (e.g., "causes", "is caused by", "mitigates", "is mitigated by"), and a brief reason for your suggestion.
-If no logical connection can be made to any of the potential targets, you can return an empty response, but prefer making a suggestion.
+Analyze the relationships and suggest connections to some of the target nodes. For each suggestion, provide the ID of the chosen target node, a suitable label for the connection (e.g., "causes", "is caused by", "mitigates", "is mitigated by"), and a brief reason for your suggestion.
+If no logical connection can be made to any of the potential targets, you can return an empty list of suggestions.
 `,
 });
 
@@ -71,7 +76,7 @@ const suggestExistingConnectionFlow = ai.defineFlow(
   },
   async (input) => {
     if (input.potentialTargetNodes.length === 0) {
-      throw new Error("No potential target nodes provided to suggest a connection.");
+      return { suggestions: [] };
     }
     const { output } = await prompt(input);
     return output!;

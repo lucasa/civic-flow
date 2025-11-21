@@ -51,7 +51,7 @@
   "historyFutureUpdate": "Um histórico no estilo wiki das alterações neste nó estará disponível aqui.",
   "autoLayout": "Auto Layout",
   "aiGenerating": "A IA está gerando...",
-  "aiGeneratingDesc": "Aguarde enquanto a IA sugere o próximo nó.",
+  "aiGeneratingDesc": "Aguarde enquanto a IA gera sugestões.",
   "addedNewNode": "Adicionado um novo nó '{{type}}'.",
   "couldNotSuggestNode": "A IA não conseguiu sugerir um novo nó.",
   "save": "Salvar",
@@ -68,5 +68,15 @@
   "aiAnalyzingConnection": "Aguarde enquanto a IA analisa possíveis conexões.",
   "noNodesToConnect": "Não há nós disponíveis para conectar.",
   "noConnectionSuggestion": "A IA não encontrou uma conexão lógica.",
-  "suggestedConnectionTo": "Conexão sugerida com '{{label}}'"
+  "suggestedConnectionTo": "Conexão sugerida com '{{label}}'",
+  "noNewNodeSuggestion": "A IA não encontrou nenhum novo nó relevante para sugerir.",
+  "aiSuggestionsApplied": "Sugestões da IA Aplicadas",
+  "aiSuggestionsAppliedDesc": "{{count}} sugestões foram aplicadas ao grafo.",
+  "aiNodeSuggestions": "Sugestões de Nós da IA",
+  "selectSuggestionsToApply": "Selecione uma ou mais sugestões para aplicar ao grafo.",
+  "apply": "Aplicar",
+  "cancel": "Cancelar",
+  "connectionTo": "Conexão para",
+  "newNodeSuggestion": "Sugestão de novo nó",
+  "aiConnectionSuggestions": "Sugestões de Conexão da IA"
 }

@@ -17,11 +17,12 @@ import ReactFlow, {
 
 import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
 import { getLayoutedElements } from '@/lib/graph-utils';
-import type { CivicNode, CivicEdge, NodeData, NodeType } from '@/lib/types';
+import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, ConnectionSuggestion } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
 import { edgeTypes } from './custom-edges';
 import { Toolbar } from './toolbar';
 import { DetailPane } from './detail-pane';
+import { AISuggestionModal } from './ai-suggestion-modal';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
@@ -63,13 +64,20 @@ const initialEdges: CivicEdge[] = [
 ];
 
 function CivicFlowGraph() {
-  const { t, tNodeType } = useI18n();
+  const { t } = useI18n();
   const { toast } = useToast();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [suggestionModalState, setSuggestionModalState] = useState<{
+    open: boolean;
+    type: 'node' | 'connection';
+    suggestions: any[];
+    sourceNode: CivicNode | null;
+    handleType: 'source' | 'target' | null;
+  }>({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
   const importInputRef = useRef<HTMLInputElement>(null);
   
   const onConnect = useCallback(
@@ -207,37 +215,17 @@ function CivicFlowGraph() {
         existingNodeIds: nodes.map(n => n.id),
       });
 
-      const { suggestedNode, connectionLabel } = result;
-
-      const newNode: CivicNode = {
-        id: `ai-${Date.now()}`,
-        type: suggestedNode.type,
-        position: { 
-          x: sourceNode.position.x + (handleType === 'source' ? 300 : -300), 
-          y: sourceNode.position.y 
-        },
-        data: {
-          ...suggestedNode,
-          label: suggestedNode.label,
-          type: suggestedNode.type,
-        },
-      };
-
-      const newEdge: Edge = {
-        id: `e-${sourceNode.id}-${newNode.id}`,
-        source: handleType === 'source' ? sourceNode.id : newNode.id,
-        target: handleType === 'source' ? newNode.id : sourceNode.id,
-        label: connectionLabel,
-        type: 'custom',
-        animated: true,
-        data: {},
-      };
+      if (result.suggestions.length === 0) {
+        toast({ title: t('aiSuggestion'), description: t('noNewNodeSuggestion') });
+        return;
+      }
       
-      setNodes((nds) => nds.concat(newNode));
-      setEdges((eds) => addEdge(newEdge, eds));
-      toast({
-        title: t('aiSuggestion'),
-        description: t('addedNewNode', { type: tNodeType(newNode.data.type) }),
+      setSuggestionModalState({
+        open: true,
+        type: 'node',
+        suggestions: result.suggestions,
+        sourceNode,
+        handleType,
       });
 
     } catch (error) {
@@ -249,12 +237,11 @@ function CivicFlowGraph() {
       });
     }
 
-  }, [nodes, setNodes, setEdges, toast, t, tNodeType]);
+  }, [nodes, toast, t]);
 
   const onAIConnectExistingNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingConnection') });
     
-    // Find nodes that are not the source node and are not already connected to it
     const connectedNodeIds = new Set(edges.flatMap(e => e.source === sourceNode.id ? [e.target] : (e.target === sourceNode.id ? [e.source] : [])));
     const potentialTargetNodes = nodes
         .filter(n => n.id !== sourceNode.id && !connectedNodeIds.has(n.id))
@@ -280,32 +267,17 @@ function CivicFlowGraph() {
         potentialTargetNodes,
       });
 
-      const { targetNodeId, connectionLabel, reason } = result;
-
-      if (!targetNodeId) {
-        toast({
-          title: t('aiSuggestion'),
-          description: t('noConnectionSuggestion'),
-        });
+      if (result.suggestions.length === 0) {
+        toast({ title: t('aiSuggestion'), description: t('noConnectionSuggestion') });
         return;
       }
 
-      const newEdge: Edge = {
-        id: `e-${sourceNode.id}-${targetNodeId}`,
-        source: handleType === 'source' ? sourceNode.id : targetNodeId,
-        target: handleType === 'source' ? targetNodeId : sourceNode.id,
-        label: connectionLabel,
-        type: 'custom',
-        animated: true,
-        data: {},
-      };
-
-      setEdges((eds) => addEdge(newEdge, eds));
-      
-      const targetNode = nodes.find(n => n.id === targetNodeId);
-      toast({
-        title: t('aiSuggestion'),
-        description: t('suggestedConnectionTo', { label: targetNode?.data.label || 'nó' }) + ` (${reason})`,
+      setSuggestionModalState({
+        open: true,
+        type: 'connection',
+        suggestions: result.suggestions,
+        sourceNode,
+        handleType,
       });
 
     } catch (error) {
@@ -317,7 +289,70 @@ function CivicFlowGraph() {
       });
     }
 
-  }, [nodes, edges, setEdges, toast, t]);
+  }, [nodes, edges, toast, t]);
+
+  const onApplySuggestions = (selectedSuggestions: any[]) => {
+    const { type, sourceNode, handleType } = suggestionModalState;
+
+    if (!sourceNode || !handleType) return;
+
+    if (type === 'node') {
+      const newNodes: CivicNode[] = [];
+      const newEdges: Edge[] = [];
+      (selectedSuggestions as NodeSuggestion[]).forEach((suggestion, index) => {
+        const { suggestedNode, connectionLabel } = suggestion;
+        const newNode: CivicNode = {
+          id: `ai-${Date.now()}-${index}`,
+          type: suggestedNode.type,
+          position: { 
+            x: sourceNode.position.x + (handleType === 'source' ? 300 : -300) + (index * 20),
+            y: sourceNode.position.y + (index * 120)
+          },
+          data: {
+            ...suggestedNode,
+            label: suggestedNode.label,
+            type: suggestedNode.type,
+          },
+        };
+        newNodes.push(newNode);
+
+        const newEdge: Edge = {
+          id: `e-${sourceNode.id}-${newNode.id}`,
+          source: handleType === 'source' ? sourceNode.id : newNode.id,
+          target: handleType === 'source' ? newNode.id : sourceNode.id,
+          label: connectionLabel,
+          type: 'custom',
+          animated: true,
+          data: {},
+        };
+        newEdges.push(newEdge);
+      });
+      setNodes((nds) => nds.concat(newNodes));
+      setEdges((eds) => eds.concat(newEdges));
+    } else if (type === 'connection') {
+      const newEdges: Edge[] = (selectedSuggestions as ConnectionSuggestion[]).map(suggestion => {
+        const { targetNodeId, connectionLabel } = suggestion;
+        return {
+          id: `e-${sourceNode.id}-${targetNodeId}-${Date.now()}`,
+          source: handleType === 'source' ? sourceNode.id : targetNodeId,
+          target: handleType === 'source' ? targetNodeId : sourceNode.id,
+          label: connectionLabel,
+          type: 'custom',
+          animated: true,
+          data: {},
+        };
+      });
+      setEdges((eds) => addEdge(newEdges, eds));
+    }
+    
+    toast({
+      title: t('aiSuggestionsApplied'),
+      description: t('aiSuggestionsAppliedDesc', {count: selectedSuggestions.length }),
+    });
+
+    setSuggestionModalState({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
+  };
+
 
   const onEdgeDelete = useCallback((id: string) => {
     setEdges(eds => eds.filter(e => e.id !== id));
@@ -417,6 +452,15 @@ function CivicFlowGraph() {
             onChange={onImportFile}
             accept=".civicflow"
             style={{ display: 'none' }}
+        />
+        <AISuggestionModal
+            isOpen={suggestionModalState.open}
+            onClose={() => setSuggestionModalState({ ...suggestionModalState, open: false })}
+            onApply={onApplySuggestions}
+            suggestions={suggestionModalState.suggestions}
+            suggestionType={suggestionModalState.type}
+            sourceNode={suggestionModalState.sourceNode}
+            nodes={nodes}
         />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">

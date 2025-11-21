@@ -33,7 +33,7 @@ const SuggestNextNodeInputSchema = z.object({
 });
 export type SuggestNextNodeInput = z.infer<typeof SuggestNextNodeInputSchema>;
 
-const SuggestNextNodeOutputSchema = z.object({
+const NodeSuggestionSchema = z.object({
   suggestedNode: z.object({
     type: NodeTypeEnum.describe("The type of the suggested node."),
     label: z.string().describe("A descriptive label for the suggested node."),
@@ -41,6 +41,12 @@ const SuggestNextNodeOutputSchema = z.object({
   }),
   connectionLabel: z.string().describe('The label for the edge connecting the source node and the new node (e.g., "causes", "mitigates").'),
 });
+
+const SuggestNextNodeOutputSchema = z.object({
+  suggestions: z.array(NodeSuggestionSchema).describe("An array of suggested new nodes and their connections."),
+});
+
+
 export type SuggestNextNodeOutput = z.infer<typeof SuggestNextNodeOutputSchema>;
 
 export async function suggestNextNode(
@@ -54,25 +60,20 @@ const prompt = ai.definePrompt({
   input: { schema: SuggestNextNodeInputSchema },
   output: { schema: SuggestNextNodeOutputSchema },
   prompt: `You are an expert in systems thinking and causal analysis.
-Given a source node in a causal graph, your task is to suggest a single, logical next node to connect to it.
+Given a source node in a causal graph, your task is to suggest up to 3 logical next nodes to connect to it.
 
 The source node is:
 - Type: {{sourceNode.type}}
 - Label: "{{sourceNode.label}}"
 - Description: "{{sourceNode.description}}"
 
-Based on this source node, suggest a new, relevant node. The new node should not be a duplicate of any existing nodes.
-For example:
-- If the source is a 'problem', you could suggest a 'rootCause' or a 'solution'.
-- If the source is a 'rootCause', you could suggest a 'solution' or another 'impediment'.
-- If the source is a 'solution', you could suggest a potential 'sideEffect' or a 'resource' it requires.
-
-You must also provide the label for the connection (the edge) between the source node and your suggested new node. Use relationships like "causes", "is caused by", "mitigates", "is mitigated by", "blocks", "requires", "enhances", "leads to".
+Based on this source node, suggest relevant new nodes. Each new node should not be a duplicate of any existing nodes.
+For each suggestion, also provide the label for the connection (the edge) between the source node and your suggested new node. Use relationships like "causes", "is caused by", "mitigates", "is mitigated by", "blocks", "requires", "enhances", "leads to".
 
 Do not suggest a node with a label that is too similar to the existing node IDs provided: {{#each existingNodeIds}} {{this}}, {{/each}}.
 
-Think about what would be the most insightful next step in analyzing the system starting from the given source node.
-Provide a concise label and a clear description for the new node.`,
+Think about what would be the most insightful next steps in analyzing the system starting from the given source node.
+Provide a concise label and a clear description for each new node.`,
 });
 
 const suggestNextNodeFlow = ai.defineFlow(
