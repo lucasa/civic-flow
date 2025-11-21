@@ -69,11 +69,11 @@ const initialEdges: CivicEdge[] = [
 function CivicFlowGraph() {
   const { t } = useI18n();
   const { toast } = useToast();
-  const { fitView, getNodes, getEdges } = useReactFlow();
+  const { fitView } = useReactFlow();
 
   const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialNodes, edges: initialEdges });
-  const [nodes, setNodes, onNodesChange] = useNodesState(graphState.nodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(graphState.edges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   
   useEffect(() => {
     setNodes(graphState.nodes);
@@ -118,11 +118,8 @@ function CivicFlowGraph() {
     async (params: Connection) => {
       const newEdge = { ...params, type: 'custom', animated: true };
       
-      const currentNodes = getNodes();
-      const currentEdges = getEdges();
-      
-      const sourceNode = currentNodes.find(n => n.id === params.source);
-      const targetNode = currentNodes.find(n => n.id === params.target);
+      const sourceNode = graphState.nodes.find(n => n.id === params.source);
+      const targetNode = graphState.nodes.find(n => n.id === params.target);
       
       if(sourceNode && targetNode) {
           try {
@@ -137,8 +134,8 @@ function CivicFlowGraph() {
               });
 
               setGraphState({
-                nodes: currentNodes,
-                edges: addEdge({ ...newEdge, label: suggestedConnection, animated: false, data: {} }, currentEdges)
+                nodes: graphState.nodes,
+                edges: addEdge({ ...newEdge, label: suggestedConnection, animated: false, data: {} }, graphState.edges)
               });
 
           } catch (error) {
@@ -149,18 +146,18 @@ function CivicFlowGraph() {
                   description: t('couldNotSuggestConnection'),
               });
                setGraphState({
-                nodes: currentNodes,
-                edges: addEdge({ ...newEdge, animated: false, data: {} }, currentEdges)
+                nodes: graphState.nodes,
+                edges: addEdge({ ...newEdge, animated: false, data: {} }, graphState.edges)
               });
           }
       } else {
         setGraphState({
-            nodes: currentNodes,
-            edges: addEdge({ ...newEdge, animated: false, data: {} }, currentEdges)
+            nodes: graphState.nodes,
+            edges: addEdge({ ...newEdge, animated: false, data: {} }, graphState.edges)
         });
       }
     },
-    [setGraphState, getNodes, getEdges, toast, t]
+    [setGraphState, graphState, toast, t]
   );
   
   const onNodeClick = useCallback((_: React.MouseEvent, node: CivicNode) => {
@@ -176,14 +173,14 @@ function CivicFlowGraph() {
 
   const onLayout = useCallback(
     (direction: 'TB' | 'LR') => {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(getNodes(), getEdges(), { direction });
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(graphState.nodes, graphState.edges, { direction });
       setGraphState({ nodes: [...layoutedNodes], edges: [...layoutedEdges] });
       
       window.setTimeout(() => {
         fitView({ duration: 500, padding: 0.1 });
       }, 100);
     },
-    [getNodes, getEdges, setGraphState, fitView]
+    [graphState, setGraphState, fitView]
   );
 
   const onAddNode = useCallback((type: NodeType) => {
@@ -194,36 +191,33 @@ function CivicFlowGraph() {
       position: { x: Math.random() * 400, y: Math.random() * 400 },
       data: { label: `${t('newNode')} ${tNodeType(type)}`, type: type },
     };
-    setGraphState({ nodes: getNodes().concat(newNode), edges: getEdges() });
-  }, [setGraphState, getNodes, getEdges, useI18n]);
+    setGraphState({ nodes: graphState.nodes.concat(newNode), edges: graphState.edges });
+  }, [setGraphState, graphState, useI18n]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
-    const newNodes = getNodes().map((node) => (node.id === id ? { ...node, data: { ...node.data, ...data } } : node))
-    setGraphState({ nodes: newNodes, edges: getEdges() });
+    const newNodes = graphState.nodes.map((node) => (node.id === id ? { ...node, data: { ...node.data, ...data } } : node))
+    setGraphState({ nodes: newNodes, edges: graphState.edges });
     
     if(selectedNode?.id === id) {
         setSelectedNode(prev => prev ? {...prev, data: {...prev.data, ...data}} : null)
     }
-  }, [selectedNode, getNodes, getEdges, setGraphState]);
+  }, [selectedNode, graphState, setGraphState]);
 
   const onNodeDelete = useCallback((id: string) => {
     setGraphState({
-        nodes: getNodes().filter(n => n.id !== id),
-        edges: getEdges().filter(e => e.source !== id && e.target !== id)
+        nodes: graphState.nodes.filter(n => n.id !== id),
+        edges: graphState.edges.filter(e => e.source !== id && e.target !== id)
     });
     setSelectedNode(null);
-  }, [getNodes, getEdges, setGraphState]);
+  }, [graphState, setGraphState]);
   
   const onAnalyze = useCallback(async () => {
     setIsAnalyzing(true);
     toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingGraph') });
     try {
-      const currentNodes = getNodes();
-      const currentEdges = getEdges();
-
       const graphData = {
-        nodes: currentNodes.map(n => ({ id: n.id, type: n.data.type, label: n.data.label, properties: n.data })),
-        edges: currentEdges.map(e => ({ id: e.id || '', source: e.source, target: e.target, label: e.label || '' })),
+        nodes: graphState.nodes.map(n => ({ id: n.id, type: n.data.type, label: n.data.label, properties: n.data })),
+        edges: graphState.edges.map(e => ({ id: e.id || '', source: e.source, target: e.target, label: e.label || '' })),
       };
       
       const result = await generateMissingNodes(graphData);
@@ -251,7 +245,7 @@ function CivicFlowGraph() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [getNodes, getEdges, toast, t]);
+  }, [graphState, toast, t]);
 
   const onAISuggestNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiGenerating'), description: t('aiGeneratingDesc') });
@@ -263,7 +257,7 @@ function CivicFlowGraph() {
           label: sourceNode.data.label,
           description: sourceNode.data.description,
         },
-        existingNodeIds: getNodes().map(n => n.id),
+        existingNodeIds: graphState.nodes.map(n => n.id),
       });
 
       if (result.suggestions.length === 0) {
@@ -288,16 +282,13 @@ function CivicFlowGraph() {
       });
     }
 
-  }, [getNodes, toast, t]);
+  }, [graphState, toast, t]);
 
   const onAIConnectExistingNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingConnection') });
     
-    const currentNodes = getNodes();
-    const currentEdges = getEdges();
-    
-    const connectedNodeIds = new Set(currentEdges.flatMap(e => e.source === sourceNode.id ? [e.target] : (e.target === sourceNode.id ? [e.source] : [])));
-    const potentialTargetNodes = currentNodes
+    const connectedNodeIds = new Set(graphState.edges.flatMap(e => e.source === sourceNode.id ? [e.target] : (e.target === sourceNode.id ? [e.source] : [])));
+    const potentialTargetNodes = graphState.nodes
         .filter(n => n.id !== sourceNode.id && !connectedNodeIds.has(n.id))
         .map(n => ({ id: n.id, type: n.data.type, label: n.data.label, description: n.data.description }));
 
@@ -343,12 +334,12 @@ function CivicFlowGraph() {
       });
     }
 
-  }, [getNodes, getEdges, toast, t]);
+  }, [graphState, toast, t]);
 
   const onApplySuggestions = (selectedSuggestions: any[]) => {
     const { type, sourceNode, handleType } = suggestionModalState;
-    const currentNodes = getNodes();
-    const currentEdges = getEdges();
+    const currentNodes = graphState.nodes;
+    const currentEdges = graphState.edges;
 
     if (type === 'node' && sourceNode && handleType) {
         const newNodes: CivicNode[] = [];
@@ -467,10 +458,10 @@ function CivicFlowGraph() {
 
   const onEdgeDelete = useCallback((id: string) => {
     setGraphState({
-        nodes: getNodes(),
-        edges: getEdges().filter(e => e.id !== id)
+        nodes: graphState.nodes,
+        edges: graphState.edges.filter(e => e.id !== id)
     })
-  }, [setGraphState, getNodes, getEdges]);
+  }, [setGraphState, graphState]);
 
   const onSave = useCallback(() => {
     // First, ensure any data being edited in the detail pane is submitted
@@ -480,8 +471,8 @@ function CivicFlowGraph() {
     
     // Use a short timeout to allow state to update before saving
     setTimeout(() => {
-        const currentNodes = getNodes();
-        const currentEdges = getEdges();
+        const currentNodes = graphState.nodes;
+        const currentEdges = graphState.edges;
 
         const saveData = {
             nodes: currentNodes.map((node: CivicNode) => {
@@ -508,7 +499,7 @@ function CivicFlowGraph() {
         description: t('projectSavedDesc'),
         });
     }, 100);
-  }, [aiHistory, t, toast, getNodes, getEdges]);
+  }, [aiHistory, t, toast, graphState]);
 
   const onImportClick = useCallback(() => {
     importInputRef.current?.click();
