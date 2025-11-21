@@ -13,6 +13,7 @@ import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
+import { Badge } from "../ui/badge";
 
 
 type ToolbarProps = {
@@ -46,7 +47,10 @@ export function Toolbar({
     const nodeTypes = Object.keys(nodeIcons) as NodeType[];
   return (
     <div className="p-2 border-b flex items-center justify-between space-x-2">
-      <span className="font-headline text-lg font-bold text-primary">CivicFlow</span>
+      <div className="flex items-center gap-3">
+        <span className="font-headline text-lg font-bold text-primary">CivicFlow</span>
+        <Badge variant="outline">v0.1.0</Badge>
+      </div>
       <div className="flex items-center space-x-2">
 
         <DropdownMenu>
