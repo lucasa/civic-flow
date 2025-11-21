@@ -29,6 +29,7 @@ import { Separator } from '../ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+import { forwardRef, useImperativeHandle } from 'react';
 
 const formSchema = z.object({
   label: z.string().min(1, 'Label is required'),
@@ -46,7 +47,11 @@ type DetailPaneProps = {
   className?: string;
 };
 
-export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: DetailPaneProps) {
+export type DetailPaneHandle = {
+  submit: () => void;
+};
+
+export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node, onNodeUpdate, onNodeDelete, className }, ref) => {
   const { t, tNodeType } = useI18n();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,6 +63,12 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
       onNodeUpdate(node.id, values);
     }
   };
+
+  useImperativeHandle(ref, () => ({
+    submit() {
+      form.handleSubmit(onSubmit)();
+    }
+  }));
   
   if (!node) {
     return (
@@ -82,9 +93,9 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
         <CardHeader className="p-4">
             <div className="flex items-center space-x-2">
                 <NodeIcon type={node.data.type} className="h-6 w-6" />
-                <CardTitle className='font-headline'>{node.data.label}</CardTitle>
+                <CardTitle className='font-headline'>{form.watch('label')}</CardTitle>
             </div>
-             <Badge variant="outline" className="w-fit mt-2">{tNodeType(node.data.type)}</Badge>
+             <Badge variant="outline" className="w-fit mt-2">{tNodeType(form.watch('type'))}</Badge>
         </CardHeader>
 
         <div className="px-4">
@@ -222,4 +233,5 @@ export function DetailPane({ node, onNodeUpdate, onNodeDelete, className }: Deta
       </Tabs>
     </div>
   );
-}
+});
+DetailPane.displayName = "DetailPane";

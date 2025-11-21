@@ -21,7 +21,7 @@ import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, Connecti
 import { nodeTypes } from './custom-nodes';
 import { edgeTypes } from './custom-edges';
 import { Toolbar } from './toolbar';
-import { DetailPane } from './detail-pane';
+import { DetailPane, type DetailPaneHandle } from './detail-pane';
 import { AISuggestionModal } from './ai-suggestion-modal';
 import { AIHistoryModal } from './ai-history-modal';
 import { useToast } from '@/hooks/use-toast';
@@ -72,6 +72,7 @@ function CivicFlowGraph() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
+  const detailPaneRef = useRef<DetailPaneHandle>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [suggestionModalState, setSuggestionModalState] = useState<{
     open: boolean;
@@ -126,6 +127,10 @@ function CivicFlowGraph() {
   }, []);
 
   const onPaneClick = useCallback(() => {
+    // Before deselecting, save any pending changes from the detail pane
+    if (detailPaneRef.current) {
+      detailPaneRef.current.submit();
+    }
     setSelectedNode(null);
   }, []);
 
@@ -417,31 +422,41 @@ function CivicFlowGraph() {
   }, [setEdges]);
 
   const onSave = useCallback(() => {
-    const saveData = {
-      nodes: nodes.map(node => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { onAISuggestNode, onAIConnectExistingNode, ...restData } = node.data;
-        return {
-          ...node,
-          data: restData
+    // First, ensure any data being edited in the detail pane is submitted
+    if (detailPaneRef.current) {
+        detailPaneRef.current.submit();
+    }
+    
+    // Use a short timeout to allow state to update before saving
+    setTimeout(() => {
+        const currentNodes = (useReactFlow.getState() as any).getNodes();
+
+        const saveData = {
+        nodes: currentNodes.map((node: CivicNode) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { onAISuggestNode, onAIConnectExistingNode, ...restData } = node.data;
+            return {
+            ...node,
+            data: restData
+            };
+        }),
+        edges: (useReactFlow.getState() as any).getEdges(),
+        aiHistory: aiHistory,
         };
-      }),
-      edges: edges,
-      aiHistory: aiHistory,
-    };
-    const jsonString = JSON.stringify(saveData, null, 2);
-    const blob = new Blob([jsonString], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'projeto.civicflow';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast({
-      title: t('projectSaved'),
-      description: t('projectSavedDesc'),
-    });
-  }, [nodes, edges, aiHistory, t, toast]);
+        const jsonString = JSON.stringify(saveData, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'projeto.civicflow';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast({
+        title: t('projectSaved'),
+        description: t('projectSavedDesc'),
+        });
+    }, 100);
+  }, [aiHistory, t, toast]);
 
   const onImportClick = useCallback(() => {
     importInputRef.current?.click();
@@ -555,7 +570,7 @@ function CivicFlowGraph() {
               "shrink-0 border-l bg-card/50 overflow-y-auto transition-all duration-300",
               selectedNode ? "w-[350px]" : "w-0 border-l-0"
             )}>
-                <DetailPane node={selectedNode} onNodeUpdate={onNodeUpdate} onNodeDelete={onNodeDelete} />
+                <DetailPane ref={detailPaneRef} node={selectedNode} onNodeUpdate={onNodeUpdate} onNodeDelete={onNodeDelete} />
             </aside>
         </div>
     </div>
