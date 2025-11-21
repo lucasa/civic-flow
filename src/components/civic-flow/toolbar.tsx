@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2 } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -23,9 +23,25 @@ type ToolbarProps = {
   onImportClick: () => void;
   onShowHistory: () => void;
   isAnalyzing: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 };
 
-export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick, onShowHistory, isAnalyzing }: ToolbarProps) {
+export function Toolbar({ 
+    onAddNode, 
+    onLayout, 
+    onAnalyze, 
+    onSave, 
+    onImportClick, 
+    onShowHistory, 
+    isAnalyzing,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo 
+}: ToolbarProps) {
     const { t, changeLanguage, tNodeType } = useI18n();
     const nodeTypes = Object.keys(nodeIcons) as NodeType[];
   return (
@@ -44,6 +60,13 @@ export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick,
                 <DropdownMenuItem onClick={() => changeLanguage('en')}>English</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
+
+        <Button variant="outline" size="icon" onClick={onUndo} disabled={!canUndo}>
+          <Undo2 className="h-4 w-4" />
+        </Button>
+        <Button variant="outline" size="icon" onClick={onRedo} disabled={!canRedo}>
+          <Redo2 className="h-4 w-4" />
+        </Button>
         
         <Button variant="outline" onClick={() => onLayout('TB')}>
             <Rows3 className="mr-2 h-4 w-4" />

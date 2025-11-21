@@ -88,5 +88,7 @@
   "aiAnalyzingGraph": "Please wait while the AI analyzes the entire graph.",
   "noNewInsights": "The AI analysis did not find any new insights.",
   "insight": "Insight",
-  "addAsNewNode": "Add as new node"
+  "addAsNewNode": "Add as new node",
+  "undo": "Undo",
+  "redo": "Redo"
 }
