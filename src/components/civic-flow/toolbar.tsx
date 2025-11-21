@@ -9,11 +9,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2 } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
 import { Badge } from "../ui/badge";
+import { useTheme } from "@/contexts/theme-context";
 
 
 type ToolbarProps = {
@@ -44,6 +45,7 @@ export function Toolbar({
     canRedo 
 }: ToolbarProps) {
     const { t, changeLanguage, tNodeType } = useI18n();
+    const { theme, setTheme } = useTheme();
     const nodeTypes = Object.keys(nodeIcons) as NodeType[];
   return (
     <div className="p-2 border-b flex items-center justify-between space-x-2">
@@ -52,6 +54,15 @@ export function Toolbar({
         <Badge variant="outline">v0.1.0</Badge>
       </div>
       <div className="flex items-center space-x-2">
+        <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        >
+            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+        </Button>
 
         <DropdownMenu>
             <DropdownMenuTrigger asChild>

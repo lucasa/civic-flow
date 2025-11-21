@@ -90,5 +90,6 @@
   "insight": "Insight",
   "addAsNewNode": "Add as new node",
   "undo": "Undo",
-  "redo": "Redo"
+  "redo": "Redo",
+  "toggleTheme": "Toggle theme"
 }

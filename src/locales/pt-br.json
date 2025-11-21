@@ -90,5 +90,6 @@
   "insight": "Insight",
   "addAsNewNode": "Adicionar como novo nó",
   "undo": "Desfazer",
-  "redo": "Refazer"
+  "redo": "Refazer",
+  "toggleTheme": "Alternar tema"
 }
