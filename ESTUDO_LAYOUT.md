@@ -13,17 +13,21 @@ Este estudo visa explorar modos de layout alternativos que possam complementar o
 
 ## 2. Análise de Layouts Estruturados (Modo Fixo)
 
-Ferramentas de análise causal, como o Ameliorate, frequentemente utilizam layouts fixos ou semi-fixos. Essa abordagem posiciona os nós em "raias" ou colunas predefinidas com base em seu tipo semântico.
+Ferramentas de análise causal, como o Ameliorate, frequentemente utilizam layouts fixos ou semi-fixos. Essa abordagem posiciona os nós em "raias" ou colunas predefinidas com base em seu tipo semântico, criando um fluxo de leitura lógico e padronizado.
 
 ### Como Funciona?
 
-Um layout fixo no CivicFlow poderia organizar os nós em colunas verticais, seguindo uma lógica causal:
+O layout do Ameliorate organiza o mapa causal em uma estrutura de colunas verticais, onde cada coluna é dedicada a um tipo específico de nó. A disposição segue uma narrativa que flui da esquerda para a direita, partindo das causas fundamentais até as consequências das ações.
 
-| Causa Raiz | Problema | Solução | Efeito Colateral |
-| :--- | :--- | :--- | :--- |
-| (Nós aqui) | (Nós aqui) | (Nós aqui) | (Nós aqui) |
+No CivicFlow, isso se traduziria em um layout onde os nós são automaticamente posicionados na coluna correspondente ao seu tipo:
 
-Outros nós como `Ator` e `Recurso` poderiam ter posições especiais, talvez em raias horizontais acima ou abaixo do fluxo principal, ou conectados lateralmente.
+| **Causa Raiz** | **Problema** | **Solução** | **Efeito Colateral** | **Impedimento** |
+| :--- | :--- | :--- | :--- | :--- |
+| (Nós `rootCause`) | (Nós `problem`) | (Nós `solution`) | (Nós `sideEffect`) | (Nós `impediment`) |
+
+-   **Fluxo Lógico:** A leitura do diagrama começa nas **Causas Raiz** à esquerda, que levam aos **Problemas** no centro. Em resposta, as **Soluções** são propostas. As consequências dessas soluções se desdobram à direita, como **Efeitos Colaterais** (positivos ou negativos) e **Impedimentos** que dificultam sua implementação.
+-   **Nós Auxiliares:** Nós como `Ator` e `Recurso` não se encaixam diretamente no fluxo causal principal. Eles poderiam ser posicionados em raias horizontais (acima ou abaixo do fluxo) ou posicionados dinamicamente próximos aos nós com os quais se conectam (por exemplo, um `Ator` ao lado da `Solução` pela qual é responsável).
+-   **Conexões:** As arestas (conexões) seriam desenhadas entre os nós, cruzando as colunas. Arestas que seguem o fluxo lógico (ex: Causa -> Problema) seriam mais curtas e diretas, enquanto conexões "atípicas" (ex: uma Solução que cria um novo Problema) poderiam gerar linhas mais longas, mas que visualmente destacam um feedback loop ou uma consequência não trivial.
 
 ### Vantagens do Modo Fixo
 
