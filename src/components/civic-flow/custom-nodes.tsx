@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import { Handle, Position, useReactFlow, type NodeProps, type HandleProps } from 'reactflow';
 import { cn } from '@/lib/utils';
-import type { CivicNode, NodeData } from '@/lib/types';
+import type { CivicNode, NodeData, NodeType } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
@@ -19,7 +19,6 @@ const nodeColorClasses: Record<string, string> = {
     impediment: 'bg-orange-900/50 border-orange-500',
     actor: 'bg-blue-900/50 border-blue-500',
     resource: 'bg-indigo-900/50 border-indigo-500',
-    suggestion: 'bg-gray-700/50 border-gray-500 border-dashed',
 };
 
 const AiHandle = (props: HandleProps & { node: CivicNode }) => {
@@ -96,7 +95,6 @@ const AiHandle = (props: HandleProps & { node: CivicNode }) => {
 
 
 const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }: NodeProps<NodeData>) => {
-  const { t } = useI18n();
   const { getNode } = useReactFlow();
   const colorClass = nodeColorClasses[data.type] || nodeColorClasses.problem;
 
@@ -119,12 +117,6 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }:
                 <p>{data.description}</p>
              </CardContent>
         )}
-        {data.reason && data.type === 'suggestion' && (
-             <CardContent className="p-3 pt-0 text-xs text-foreground/70">
-                <p className='font-bold'>{t('reason')}:</p>
-                <p>{data.reason}</p>
-             </CardContent>
-        )}
       </Card>
       <AiHandle type="source" position={sourcePosition || Position.Bottom} node={node} />
     </>
@@ -141,5 +133,4 @@ export const nodeTypes = {
   impediment: CustomNode,
   actor: CustomNode,
   resource: CustomNode,
-  suggestion: CustomNode,
 };

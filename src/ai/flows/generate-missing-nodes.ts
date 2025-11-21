@@ -10,6 +10,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { MissingNodeSuggestionSchema } from '@/lib/types';
+
 
 // Define Zod schema for a single node
 const NodeSchema = z.object({
@@ -34,14 +36,8 @@ const GenerateMissingNodesInputSchema = z.object({
 
 export type GenerateMissingNodesInput = z.infer<typeof GenerateMissingNodesInputSchema>;
 
-const MissingNodeSuggestionSchema = z.object({
-  type: z.string().describe('The type of the suggested node (e.g., Problem, Root Cause, Solution).'),
-  label: z.string().describe('A descriptive label for the suggested node.'),
-  reason: z.string().describe('The reasoning behind why this node might be missing or relevant.'),
-});
-
 const GenerateMissingNodesOutputSchema = z.object({
-  suggestions: z.array(MissingNodeSuggestionSchema).describe('An array of suggestions for potentially missing nodes or issues in the graph.'),
+  suggestions: z.array(z.lazy(() => MissingNodeSuggestionSchema)).describe('An array of suggestions for potentially missing nodes or issues in the graph.'),
 });
 
 export type GenerateMissingNodesOutput = z.infer<typeof GenerateMissingNodesOutputSchema>;
@@ -72,7 +68,7 @@ const prompt = ai.definePrompt({
   - source: {{source}}, target: {{target}}, label: {{label}}
   {{/each}}
 
-  Based on this information, suggest at least three potentially missing nodes or issues, explaining your reasoning for each suggestion. Each suggestion should have a type, label and reason.
+  Based on this information, suggest up to three potentially missing nodes or issues, explaining your reasoning for each suggestion. Each suggestion should have a type, label and reason.
   Ensure the suggestions are distinct and not redundant. Focus on diverse node types such as problems, root causes, solutions, side effects, impediments, actors, and resources.
   `,config: {
     safetySettings: [

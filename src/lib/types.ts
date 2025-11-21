@@ -1,5 +1,6 @@
 import type { Node, Edge } from 'reactflow';
-import type { z } from 'zod';
+import { z } from 'zod';
+
 
 // Zod schemas from AI flows for type inference
 // From suggest-next-node.ts
@@ -29,6 +30,22 @@ const ConnectionSuggestionSchema = z.object({
 });
 export type ConnectionSuggestion = z.infer<typeof ConnectionSuggestionSchema>;
 
+// From generate-missing-nodes.ts
+export const MissingNodeSuggestionSchema = z.object({
+  type: z.enum([
+    'problem',
+    'rootCause',
+    'solution',
+    'sideEffect',
+    'impediment',
+    'actor',
+    'resource',
+  ]).describe('The type of the suggested node (e.g., Problem, Root Cause, Solution).'),
+  label: z.string().describe('A descriptive label for the suggested node.'),
+  reason: z.string().describe('The reasoning behind why this node might be missing or relevant.'),
+});
+export type MissingNodeSuggestion = z.infer<typeof MissingNodeSuggestionSchema>;
+
 
 export type NodeType =
   | 'problem'
@@ -37,8 +54,7 @@ export type NodeType =
   | 'sideEffect'
   | 'impediment'
   | 'actor'
-  | 'resource'
-  | 'suggestion';
+  | 'resource';
 
 export type NodeData = {
   label: string;
@@ -58,3 +74,13 @@ export type EdgeData = {
 
 export type CivicNode = Node<NodeData>;
 export type CivicEdge = Edge<EdgeData>;
+
+
+export type AppliedAISuggestion = {
+    id: string;
+    timestamp: string;
+    type: 'node' | 'connection' | 'insight';
+    action: 'create';
+    reason: string;
+    details: NodeSuggestion | ConnectionSuggestion | MissingNodeSuggestion | { [key: string]: any };
+}

@@ -78,5 +78,15 @@
   "cancel": "Cancel",
   "connectionTo": "Connection to",
   "newNodeSuggestion": "New node suggestion",
-  "aiConnectionSuggestions": "AI Connection Suggestions"
+  "aiConnectionSuggestions": "AI Connection Suggestions",
+  "aiHistory": "AI History",
+  "aiHistoryTitle": "AI Suggestions History",
+  "aiHistoryDescription": "History of all suggestions applied by the AI.",
+  "noHistory": "No suggestions have been applied yet.",
+  "suggestionType": "Suggestion Type",
+  "creationDate": "Creation Date",
+  "aiAnalyzingGraph": "Please wait while the AI analyzes the entire graph.",
+  "noNewInsights": "The AI analysis did not find any new insights.",
+  "insight": "Insight",
+  "addAsNewNode": "Add as new node"
 }

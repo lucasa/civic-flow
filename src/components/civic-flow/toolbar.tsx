@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -21,12 +21,13 @@ type ToolbarProps = {
   onAnalyze: () => void;
   onSave: () => void;
   onImportClick: () => void;
+  onShowHistory: () => void;
   isAnalyzing: boolean;
 };
 
-export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick, isAnalyzing }: ToolbarProps) {
+export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick, onShowHistory, isAnalyzing }: ToolbarProps) {
     const { t, changeLanguage, tNodeType } = useI18n();
-    const nodeTypes = Object.keys(nodeIcons).filter(t => t !== 'suggestion') as NodeType[];
+    const nodeTypes = Object.keys(nodeIcons) as NodeType[];
   return (
     <div className="p-2 border-b flex items-center justify-between space-x-2">
       <span className="font-headline text-lg font-bold text-primary">CivicFlow</span>
@@ -52,6 +53,11 @@ export function Toolbar({ onAddNode, onLayout, onAnalyze, onSave, onImportClick,
         <Button onClick={onAnalyze} disabled={isAnalyzing}>
             {isAnalyzing ? <Bot className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
             {t('aiInsights')}
+        </Button>
+
+        <Button variant="outline" onClick={onShowHistory}>
+            <History className="mr-2 h-4 w-4" />
+            {t('aiHistory')}
         </Button>
         
         <DropdownMenu>

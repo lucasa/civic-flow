@@ -78,5 +78,15 @@
   "cancel": "Cancelar",
   "connectionTo": "Conexão para",
   "newNodeSuggestion": "Sugestão de novo nó",
-  "aiConnectionSuggestions": "Sugestões de Conexão da IA"
+  "aiConnectionSuggestions": "Sugestões de Conexão da IA",
+  "aiHistory": "Histórico IA",
+  "aiHistoryTitle": "Histórico de Sugestões da IA",
+  "aiHistoryDescription": "Histórico de todas as sugestões aplicadas pela IA.",
+  "noHistory": "Nenhuma sugestão foi aplicada ainda.",
+  "suggestionType": "Tipo de Sugestão",
+  "creationDate": "Data de Criação",
+  "aiAnalyzingGraph": "Aguarde enquanto a IA analisa todo o grafo.",
+  "noNewInsights": "A análise da IA não encontrou novos insights.",
+  "insight": "Insight",
+  "addAsNewNode": "Adicionar como novo nó"
 }

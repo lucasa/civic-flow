@@ -17,15 +17,17 @@ import ReactFlow, {
 
 import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
 import { getLayoutedElements } from '@/lib/graph-utils';
-import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, ConnectionSuggestion } from '@/lib/types';
+import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, ConnectionSuggestion, AppliedAISuggestion, MissingNodeSuggestion } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
 import { edgeTypes } from './custom-edges';
 import { Toolbar } from './toolbar';
 import { DetailPane } from './detail-pane';
 import { AISuggestionModal } from './ai-suggestion-modal';
+import { AIHistoryModal } from './ai-history-modal';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
+
 
 const initialNodes: CivicNode[] = [
   // Problema Central
@@ -64,7 +66,7 @@ const initialEdges: CivicEdge[] = [
 ];
 
 function CivicFlowGraph() {
-  const { t } = useI18n();
+  const { t, tNodeType } = useI18n();
   const { toast } = useToast();
   const { fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -73,12 +75,14 @@ function CivicFlowGraph() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [suggestionModalState, setSuggestionModalState] = useState<{
     open: boolean;
-    type: 'node' | 'connection';
+    type: 'node' | 'connection' | 'insight';
     suggestions: any[];
     sourceNode: CivicNode | null;
     handleType: 'source' | 'target' | null;
   }>({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>([]);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
   
   const onConnect = useCallback(
     async (params: Connection) => {
@@ -143,10 +147,10 @@ function CivicFlowGraph() {
       id: `new-${Date.now()}`,
       type: type,
       position: { x: Math.random() * 400, y: Math.random() * 400 },
-      data: { label: `${t('newNode')} ${t(type as any)}`, type: type },
+      data: { label: `${t('newNode')} ${tNodeType(type)}`, type: type },
     };
     setNodes((nds) => nds.concat(newNode));
-  }, [setNodes, t]);
+  }, [setNodes, t, tNodeType]);
 
   const onNodeUpdate = useCallback((id: string, data: Partial<NodeData>) => {
     setNodes((nds) =>
@@ -165,6 +169,7 @@ function CivicFlowGraph() {
   
   const onAnalyze = useCallback(async () => {
     setIsAnalyzing(true);
+    toast({ title: t('aiAnalyzing'), description: t('aiAnalyzingGraph') });
     try {
       const graphData = {
         nodes: nodes.map(n => ({ id: n.id, type: n.data.type, label: n.data.label, properties: n.data })),
@@ -173,21 +178,17 @@ function CivicFlowGraph() {
       
       const result = await generateMissingNodes(graphData);
       
-      const newSuggestionNodes: CivicNode[] = result.suggestions.map((suggestion, index) => ({
-        id: `suggestion-${Date.now()}-${index}`,
-        type: 'suggestion',
-        position: { x: Math.random() * 400, y: Math.random() * 400 },
-        data: {
-          label: suggestion.label,
-          type: 'suggestion',
-          reason: suggestion.reason,
-        },
-      }));
-
-      setNodes(nds => [...nds, ...newSuggestionNodes]);
-      toast({
-        title: t('aiAnalysisComplete'),
-        description: t('addedSuggestions', { count: result.suggestions.length }),
+      if (result.suggestions.length === 0) {
+        toast({ title: t('aiAnalysisComplete'), description: t('noNewInsights') });
+        return;
+      }
+      
+      setSuggestionModalState({
+        open: true,
+        type: 'insight',
+        suggestions: result.suggestions,
+        sourceNode: null,
+        handleType: null,
       });
 
     } catch (error) {
@@ -200,7 +201,7 @@ function CivicFlowGraph() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [nodes, edges, setNodes, toast, t]);
+  }, [nodes, edges, toast, t]);
 
   const onAISuggestNode = useCallback(async (sourceNode: CivicNode, handleType: 'source' | 'target') => {
     toast({ title: t('aiGenerating'), description: t('aiGeneratingDesc') });
@@ -294,57 +295,113 @@ function CivicFlowGraph() {
   const onApplySuggestions = (selectedSuggestions: any[]) => {
     const { type, sourceNode, handleType } = suggestionModalState;
 
-    if (!sourceNode || !handleType) return;
+    if (type === 'node' && sourceNode && handleType) {
+        const newNodes: CivicNode[] = [];
+        const newEdges: Edge[] = [];
+        const historyItems: AppliedAISuggestion[] = [];
 
-    if (type === 'node') {
-      const newNodes: CivicNode[] = [];
-      const newEdges: Edge[] = [];
-      (selectedSuggestions as NodeSuggestion[]).forEach((suggestion, index) => {
-        const { suggestedNode, connectionLabel } = suggestion;
-        const newNode: CivicNode = {
-          id: `ai-${Date.now()}-${index}`,
-          type: suggestedNode.type,
-          position: { 
-            x: sourceNode.position.x + (handleType === 'source' ? 300 : -300) + (index * 20),
-            y: sourceNode.position.y + (index * 120)
-          },
-          data: {
-            ...suggestedNode,
-            label: suggestedNode.label,
+        (selectedSuggestions as NodeSuggestion[]).forEach((suggestion, index) => {
+            const { suggestedNode, connectionLabel } = suggestion;
+            const newNode: CivicNode = {
+            id: `ai-${Date.now()}-${index}`,
             type: suggestedNode.type,
-          },
-        };
-        newNodes.push(newNode);
+            position: { 
+                x: sourceNode.position.x + (handleType === 'source' ? 300 : -300) + (index * 20),
+                y: sourceNode.position.y + (index * 120)
+            },
+            data: {
+                ...suggestedNode,
+                label: suggestedNode.label,
+                type: suggestedNode.type,
+            },
+            };
+            newNodes.push(newNode);
 
-        const newEdge: Edge = {
-          id: `e-${sourceNode.id}-${newNode.id}`,
-          source: handleType === 'source' ? sourceNode.id : newNode.id,
-          target: handleType === 'source' ? newNode.id : sourceNode.id,
-          label: connectionLabel,
-          type: 'custom',
-          animated: true,
-          data: {},
-        };
-        newEdges.push(newEdge);
-      });
-      setNodes((nds) => nds.concat(newNodes));
-      setEdges((eds) => eds.concat(newEdges));
-    } else if (type === 'connection') {
-      const newEdges: Edge[] = (selectedSuggestions as ConnectionSuggestion[]).map(suggestion => {
-        const { targetNodeId, connectionLabel } = suggestion;
-        return {
-          id: `e-${sourceNode.id}-${targetNodeId}-${Date.now()}`,
-          source: handleType === 'source' ? sourceNode.id : targetNodeId,
-          target: handleType === 'source' ? targetNodeId : sourceNode.id,
-          label: connectionLabel,
-          type: 'custom',
-          animated: true,
-          data: {},
-        };
-      });
-      setEdges((eds) => addEdge(newEdges, eds));
+            const newEdge: Edge = {
+            id: `e-${sourceNode.id}-${newNode.id}`,
+            source: handleType === 'source' ? sourceNode.id : newNode.id,
+            target: handleType === 'source' ? newNode.id : sourceNode.id,
+            label: connectionLabel,
+            type: 'custom',
+            animated: true,
+            data: {},
+            };
+            newEdges.push(newEdge);
+
+            historyItems.push({
+                id: `hist-${newNode.id}`,
+                timestamp: new Date().toISOString(),
+                type: 'node',
+                action: 'create',
+                reason: `Sugerido a partir do nó "${sourceNode.data.label}"`,
+                details: { ...suggestion, sourceNodeLabel: sourceNode.data.label }
+            });
+        });
+
+        setNodes((nds) => nds.concat(newNodes));
+        setEdges((eds) => eds.concat(newEdges));
+        setAiHistory(prev => [...prev, ...historyItems]);
+
+    } else if (type === 'connection' && sourceNode && handleType) {
+        const newEdges: Edge[] = [];
+        const historyItems: AppliedAISuggestion[] = [];
+        (selectedSuggestions as ConnectionSuggestion[]).forEach(suggestion => {
+            const { targetNodeId, connectionLabel, reason } = suggestion;
+            newEdges.push({
+                id: `e-${sourceNode.id}-${targetNodeId}-${Date.now()}`,
+                source: handleType === 'source' ? sourceNode.id : targetNodeId,
+                target: handleType === 'source' ? targetNodeId : sourceNode.id,
+                label: connectionLabel,
+                type: 'custom',
+                animated: true,
+                data: {},
+            });
+            const targetNode = nodes.find(n => n.id === targetNodeId);
+            historyItems.push({
+                id: `hist-conn-${Date.now()}`,
+                timestamp: new Date().toISOString(),
+                type: 'connection',
+                action: 'create',
+                reason: reason,
+                details: { ...suggestion, sourceNodeLabel: sourceNode.data.label, targetNodeLabel: targetNode?.data.label }
+            });
+        });
+        setEdges((eds) => addEdge(newEdges, eds));
+        setAiHistory(prev => [...prev, ...historyItems]);
+
+    } else if (type === 'insight') {
+        const newNodes: CivicNode[] = [];
+        const historyItems: AppliedAISuggestion[] = [];
+
+        (selectedSuggestions as MissingNodeSuggestion[]).forEach((suggestion, index) => {
+            const newNode: CivicNode = {
+                id: `insight-${Date.now()}-${index}`,
+                type: suggestion.type,
+                position: { 
+                    x: Math.random() * 800,
+                    y: Math.random() * 600,
+                },
+                data: {
+                    label: suggestion.label,
+                    type: suggestion.type,
+                    description: suggestion.reason
+                },
+            };
+            newNodes.push(newNode);
+
+            historyItems.push({
+                id: `hist-insight-${newNode.id}`,
+                timestamp: new Date().toISOString(),
+                type: 'insight',
+                action: 'create',
+                reason: 'Insight gerado pela análise geral do grafo.',
+                details: suggestion
+            });
+        });
+        setNodes(nds => nds.concat(newNodes));
+        setAiHistory(prev => [...prev, ...historyItems]);
     }
-    
+
     toast({
       title: t('aiSuggestionsApplied'),
       description: t('aiSuggestionsAppliedDesc', {count: selectedSuggestions.length }),
@@ -445,7 +502,7 @@ function CivicFlowGraph() {
 
   return (
     <div className="w-full h-full flex flex-col">
-        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} onSave={onSave} onImportClick={onImportClick} isAnalyzing={isAnalyzing} />
+        <Toolbar onAddNode={onAddNode} onLayout={onLayout} onAnalyze={onAnalyze} onSave={onSave} onImportClick={onImportClick} onShowHistory={() => setHistoryModalOpen(true)} isAnalyzing={isAnalyzing} />
         <input
             type="file"
             ref={importInputRef}
@@ -461,6 +518,11 @@ function CivicFlowGraph() {
             suggestionType={suggestionModalState.type}
             sourceNode={suggestionModalState.sourceNode}
             nodes={nodes}
+        />
+         <AIHistoryModal
+            isOpen={historyModalOpen}
+            onClose={() => setHistoryModalOpen(false)}
+            history={aiHistory}
         />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">
