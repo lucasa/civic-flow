@@ -366,7 +366,7 @@ function CivicFlowGraph() {
                 details: { ...suggestion, sourceNodeLabel: sourceNode.data.label, targetNodeLabel: targetNode?.data.label }
             });
         });
-        setEdges((eds) => addEdge(newEdges, eds));
+        setEdges((eds) => eds.concat(newEdges));
         setAiHistory(prev => [...prev, ...historyItems]);
 
     } else if (type === 'insight') {
