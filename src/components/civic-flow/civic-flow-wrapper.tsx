@@ -171,17 +171,27 @@ function CivicFlowGraph() {
     setSelectedNode(null);
   }, []);
 
-  const onLayout = useCallback(
-    (direction: 'TB' | 'LR') => {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(graphState.nodes, graphState.edges, { direction });
-      setGraphState({ nodes: [...layoutedNodes], edges: [...layoutedEdges] });
-      
-      window.setTimeout(() => {
-        fitView({ duration: 500, padding: 0.1 });
-      }, 100);
-    },
-    [graphState.nodes, graphState.edges, setGraphState, fitView]
-  );
+  const onLayout = useCallback((direction: 'TB' | 'LR') => {
+    // We need to make sure we have the dimensions of the nodes for dagre to work
+    const nodesWithDimensions = graphState.nodes.map(node => {
+      const nodeElement = document.getElementById(`react-flow__node-${node.id}`);
+      if (nodeElement) {
+        return {
+          ...node,
+          width: node.width || nodeElement.offsetWidth,
+          height: node.height || nodeElement.offsetHeight,
+        };
+      }
+      return node;
+    });
+
+    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodesWithDimensions, graphState.edges, { direction });
+    setGraphState({ nodes: [...layoutedNodes], edges: [...layoutedEdges] });
+
+    window.setTimeout(() => {
+      fitView({ duration: 500, padding: 0.1 });
+    }, 100);
+  }, [graphState.nodes, graphState.edges, setGraphState, fitView]);
 
   const onAddNode = useCallback((type: NodeType) => {
     const newNode: CivicNode = {

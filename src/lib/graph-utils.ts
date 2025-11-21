@@ -15,10 +15,9 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
   g.setDefaultEdgeLabel(() => ({}));
 
   nodes.forEach((node) => {
-    // Force rerender to get actual dimensions
-    const nodeElement = document.getElementById(`react-flow__node-${node.id}`);
-    const nodeWidth = nodeElement?.offsetWidth || node.width || 200;
-    const nodeHeight = nodeElement?.offsetHeight || node.height || 100;
+    // Use node dimensions if available, otherwise use defaults
+    const nodeWidth = node.width || 200;
+    const nodeHeight = node.height || 100;
     g.setNode(node.id, { width: nodeWidth, height: nodeHeight });
   });
 
