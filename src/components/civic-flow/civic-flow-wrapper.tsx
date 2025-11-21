@@ -13,6 +13,10 @@ import ReactFlow, {
   MiniMap,
   type Connection,
   type Edge,
+  applyNodeChanges,
+  applyEdgeChanges,
+  type NodeChange,
+  type EdgeChange,
 } from 'reactflow';
 
 import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
@@ -72,13 +76,26 @@ function CivicFlowGraph() {
   const { fitView } = useReactFlow();
 
   const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialNodes, edges: initialEdges });
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   
-  useEffect(() => {
-    setNodes(graphState.nodes);
-    setEdges(graphState.edges);
-  }, [graphState, setNodes, setEdges]);
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      setGraphState({
+        nodes: applyNodeChanges(changes, graphState.nodes),
+        edges: graphState.edges,
+      });
+    },
+    [graphState.nodes, graphState.edges, setGraphState]
+  );
+  
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setGraphState({
+        nodes: graphState.nodes,
+        edges: applyEdgeChanges(changes, graphState.edges),
+      });
+    },
+    [graphState.nodes, graphState.edges, setGraphState]
+  );
   
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -531,7 +548,7 @@ function CivicFlowGraph() {
   }, [resetGraphState, toast, t, fitView]);
 
   // Pass the AI callbacks to nodeTypes through the data object
-  const augmentedNodes = nodes.map(n => ({
+  const augmentedNodes = graphState.nodes.map(n => ({
     ...n,
     data: {
       ...n.data,
@@ -540,7 +557,7 @@ function CivicFlowGraph() {
     }
   }))
 
-  const augmentedEdges = edges.map(e => ({
+  const augmentedEdges = graphState.edges.map(e => ({
     ...e,
     data: {
       ...e.data,
@@ -577,7 +594,7 @@ function CivicFlowGraph() {
             suggestions={suggestionModalState.suggestions}
             suggestionType={suggestionModalState.type}
             sourceNode={suggestionModalState.sourceNode}
-            nodes={nodes}
+            nodes={graphState.nodes}
         />
          <AIHistoryModal
             isOpen={historyModalOpen}
@@ -622,3 +639,5 @@ export default function CivicFlowWrapper() {
     </ReactFlowProvider>
   );
 }
+
+    
