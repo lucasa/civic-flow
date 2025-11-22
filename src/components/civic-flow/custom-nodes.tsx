@@ -42,39 +42,37 @@ const AiHandle = ({ node, handleType, position, className }: { node: CivicNode, 
         <div className={cn("absolute group", className)}>
             <Handle type={handleType} position={position} className="!bg-primary opacity-50 group-hover:opacity-100 transition-opacity" />
             
-            {node.selected && (
-                 <div className="absolute z-10 flex gap-1 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                    style={{
-                    ...(position === Position.Top && { top: '-20px', left: '50%' }),
-                    ...(position === Position.Bottom && { bottom: '-20px', left: '50%' }),
-                    ...(position === Position.Left && { left: '-20px', top: '50%' }),
-                    ...(position === Position.Right && { right: '-20px', top: '50%' }),
-                    }}
-                >
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onSuggestClick}>
-                                    <Wand2 className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{t('suggestNewNode')}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onConnectExistingClick}>
-                                    <Link className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{t('connectToExisting')}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </div>
-            )}
+            <div className="absolute z-10 flex gap-1 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                style={{
+                ...(position === Position.Top && { top: '-20px', left: '50%' }),
+                ...(position === Position.Bottom && { bottom: '-20px', left: '50%' }),
+                ...(position === Position.Left && { left: '-20px', top: '50%' }),
+                ...(position === Position.Right && { right: '-20px', top: '50%' }),
+                }}
+            >
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onSuggestClick}>
+                                <Wand2 className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{t('suggestNewNode')}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onConnectExistingClick}>
+                                <Link className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{t('connectToExisting')}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </div>
         </div>
     );
 };
