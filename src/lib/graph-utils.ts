@@ -1,24 +1,21 @@
 import dagre from 'dagre';
-import type { CivicNode } from '@/lib/types';
+import type { CivicNode, NodeType } from '@/lib/types';
 import { type Edge, Position } from 'reactflow';
-
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
 
 const DEFAULT_WIDTH = 250;
 const DEFAULT_HEIGHT = 150;
+
+export type LayoutDirection = 'TB' | 'LR' | 'radial' | 'semantic';
 
 export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: { direction: 'TB' | 'LR' }) => {
   const { direction } = options;
   const isHorizontal = direction === 'LR';
   
-  // Reset graph before layout
   const g = new dagre.graphlib.Graph();
   g.setGraph({ rankdir: direction, nodesep: 100, ranksep: 70 });
   g.setDefaultEdgeLabel(() => ({}));
 
   nodes.forEach((node) => {
-    // Use default dimensions for layout calculation
     g.setNode(node.id, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT });
   });
 
@@ -30,7 +27,6 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
 
   const layoutedNodes = nodes.map((node) => {
     const nodeWithPosition = g.node(node.id);
-    // We create a new object to ensure React detects the change
     const newNode = { ...node };
 
     if (nodeWithPosition) {
@@ -43,6 +39,63 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
         };
     }
     return newNode;
+  });
+
+  return { nodes: layoutedNodes, edges };
+};
+
+export const getRadialLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => {
+  const layoutedNodes = [...nodes];
+  const centerNode = layoutedNodes.find(n => n.type === 'problem') || layoutedNodes[0];
+
+  if (!centerNode) return { nodes, edges };
+
+  const center = { x: 400, y: 300 };
+  centerNode.position = { ...center };
+
+  const otherNodes = layoutedNodes.filter(n => n.id !== centerNode.id);
+  const radius = 350;
+  const angleStep = (2 * Math.PI) / otherNodes.length;
+
+  otherNodes.forEach((node, index) => {
+    const angle = index * angleStep;
+    node.position = {
+      x: center.x + radius * Math.cos(angle) - DEFAULT_WIDTH / 2,
+      y: center.y + radius * Math.sin(angle) - DEFAULT_HEIGHT / 2,
+    };
+    node.targetPosition = Position.Top;
+    node.sourcePosition = Position.Bottom;
+  });
+
+  return { nodes: layoutedNodes, edges };
+};
+
+
+export const getSemanticLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => {
+  const layoutedNodes = [...nodes];
+
+  const laneOrder: NodeType[] = ['rootCause', 'problem', 'solution', 'sideEffect', 'impediment', 'actor', 'resource'];
+  const laneXPositions: Record<NodeType, number> = {} as any;
+  
+  laneOrder.forEach((type, index) => {
+    laneXPositions[type] = index * (DEFAULT_WIDTH + 100);
+  });
+  
+  const nodesPerLane: Record<NodeType, number> = {} as any;
+  laneOrder.forEach(type => nodesPerLane[type] = 0);
+  
+  layoutedNodes.forEach(node => {
+    const { type } = node.data;
+    const x = laneXPositions[type] || 0;
+    const y = (nodesPerLane[type] || 0) * (DEFAULT_HEIGHT + 50);
+
+    node.position = { x, y };
+    node.targetPosition = Position.Left;
+    node.sourcePosition = Position.Right;
+
+    if (nodesPerLane[type] !== undefined) {
+      nodesPerLane[type]++;
+    }
   });
 
   return { nodes: layoutedNodes, edges };

@@ -91,5 +91,11 @@
   "addAsNewNode": "Adicionar como novo nó",
   "undo": "Desfazer",
   "redo": "Refazer",
-  "toggleTheme": "Alternar tema"
+  "toggleTheme": "Alternar tema",
+  "layoutModes": "Modos de Layout",
+  "hierarchical": "Hierárquico",
+  "hierarchicalTB": "Cima para Baixo",
+  "hierarchicalLR": "Esquerda para Direita",
+  "radial": "Radial",
+  "semanticLanes": "Raias Semânticas"
 }

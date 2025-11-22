@@ -7,19 +7,23 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon, LayoutGrid, CircleDot, Milestone } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
 import { Badge } from "../ui/badge";
 import { useTheme } from "@/contexts/theme-context";
+import { LayoutDirection } from "@/lib/graph-utils";
 
 
 type ToolbarProps = {
   onAddNode: (type: NodeType) => void;
-  onLayout: (direction: 'TB' | 'LR') => void;
+  onLayout: (direction: LayoutDirection) => void;
   onAnalyze: () => void;
   onSave: () => void;
   onImportClick: () => void;
@@ -83,10 +87,37 @@ export function Toolbar({
           <Redo2 className="h-4 w-4" />
         </Button>
         
-        <Button variant="outline" onClick={() => onLayout('TB')}>
-            <Rows3 className="mr-2 h-4 w-4" />
-            {t('autoLayout')}
-        </Button>
+         <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+                <LayoutGrid className="mr-2 h-4 w-4" />
+                {t('autoLayout')}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>{t('layoutModes')}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                    <Milestone className="mr-2 h-4 w-4" />
+                    <span>{t('hierarchical')}</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                    <DropdownMenuItem onClick={() => onLayout('TB')}>{t('hierarchicalTB')}</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onLayout('LR')}>{t('hierarchicalLR')}</DropdownMenuItem>
+                </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem onClick={() => onLayout('radial')}>
+                <CircleDot className="mr-2 h-4 w-4" />
+                <span>{t('radial')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onLayout('semantic')}>
+                <Rows3 className="mr-2 h-4 w-4" />
+                <span>{t('semanticLanes')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
 
         <Button onClick={onAnalyze} disabled={isAnalyzing}>
             {isAnalyzing ? <Bot className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}

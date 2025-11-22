@@ -91,5 +91,11 @@
   "addAsNewNode": "Add as new node",
   "undo": "Undo",
   "redo": "Redo",
-  "toggleTheme": "Toggle theme"
+  "toggleTheme": "Toggle theme",
+  "layoutModes": "Layout Modes",
+  "hierarchical": "Hierarchical",
+  "hierarchicalTB": "Top to Bottom",
+  "hierarchicalLR": "Left to Right",
+  "radial": "Radial",
+  "semanticLanes": "Semantic Lanes"
 }

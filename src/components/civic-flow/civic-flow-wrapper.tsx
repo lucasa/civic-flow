@@ -20,7 +20,7 @@ import ReactFlow, {
 } from 'reactflow';
 
 import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
-import { getLayoutedElements } from '@/lib/graph-utils';
+import { getLayoutedElements, getSemanticLayoutedElements, getRadialLayoutedElements, type LayoutDirection } from '@/lib/graph-utils';
 import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, ConnectionSuggestion, AppliedAISuggestion, MissingNodeSuggestion } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
 import { edgeTypes } from './custom-edges';
@@ -188,9 +188,17 @@ function CivicFlowGraph() {
     setSelectedNode(null);
   }, []);
 
-  const onLayout = useCallback((direction: 'TB' | 'LR') => {
-    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(graphState.nodes, graphState.edges, { direction });
-    setGraphState({ nodes: [...layoutedNodes], edges: [...layoutedEdges] });
+  const onLayout = useCallback((layoutType: LayoutDirection) => {
+    let layoutedElements;
+    if (layoutType === 'radial') {
+        layoutedElements = getRadialLayoutedElements(graphState.nodes, graphState.edges);
+    } else if (layoutType === 'semantic') {
+        layoutedElements = getSemanticLayoutedElements(graphState.nodes, graphState.edges);
+    } else {
+        layoutedElements = getLayoutedElements(graphState.nodes, graphState.edges, { direction: layoutType });
+    }
+    
+    setGraphState({ nodes: layoutedElements.nodes, edges: layoutedElements.edges });
 
     window.setTimeout(() => {
       fitView({ duration: 500, padding: 0.1 });
