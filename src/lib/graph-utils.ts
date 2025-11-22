@@ -16,7 +16,7 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
   g.setDefaultEdgeLabel(() => ({}));
 
   nodes.forEach((node) => {
-    g.setNode(node.id, { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT });
+    g.setNode(node.id, { width: node.width || DEFAULT_WIDTH, height: node.height || DEFAULT_HEIGHT });
   });
 
   edges.forEach((edge) => {
@@ -34,8 +34,8 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
         newNode.sourcePosition = isHorizontal ? Position.Right : Position.Bottom;
         
         newNode.position = {
-            x: nodeWithPosition.x - DEFAULT_WIDTH / 2,
-            y: nodeWithPosition.y - DEFAULT_HEIGHT / 2,
+            x: nodeWithPosition.x - (node.width || DEFAULT_WIDTH) / 2,
+            y: nodeWithPosition.y - (node.height || DEFAULT_HEIGHT) / 2,
         };
     }
     return newNode;
@@ -46,7 +46,7 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
 
 export const getRadialLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => {
   const layoutedNodes = [...nodes];
-  const centerNode = layoutedNodes.find(n => n.type === 'problem') || layoutedNodes[0];
+  const centerNode = layoutedNodes.find(n => n.data.type === 'problem') || layoutedNodes[0];
 
   if (!centerNode) return { nodes, edges };
 
@@ -60,8 +60,8 @@ export const getRadialLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => 
   otherNodes.forEach((node, index) => {
     const angle = index * angleStep;
     node.position = {
-      x: center.x + radius * Math.cos(angle) - DEFAULT_WIDTH / 2,
-      y: center.y + radius * Math.sin(angle) - DEFAULT_HEIGHT / 2,
+      x: center.x + radius * Math.cos(angle) - (node.width || DEFAULT_WIDTH) / 2,
+      y: center.y + radius * Math.sin(angle) - (node.height || DEFAULT_HEIGHT) / 2,
     };
     node.targetPosition = Position.Top;
     node.sourcePosition = Position.Bottom;
@@ -75,13 +75,13 @@ export const getSemanticLayoutedElements = (nodes: CivicNode[], edges: Edge[]) =
   const layoutedNodes = [...nodes];
 
   const laneOrder: NodeType[] = ['rootCause', 'problem', 'solution', 'sideEffect', 'impediment', 'actor', 'resource'];
-  const laneXPositions: Record<NodeType, number> = {} as any;
+  const laneXPositions: Record<string, number> = {};
   
   laneOrder.forEach((type, index) => {
     laneXPositions[type] = index * (DEFAULT_WIDTH + 100);
   });
   
-  const nodesPerLane: Record<NodeType, number> = {} as any;
+  const nodesPerLane: Record<string, number> = {};
   laneOrder.forEach(type => nodesPerLane[type] = 0);
   
   layoutedNodes.forEach(node => {
