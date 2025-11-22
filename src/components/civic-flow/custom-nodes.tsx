@@ -1,9 +1,9 @@
 'use client';
 
 import { memo } from 'react';
-import { Handle, Position, useReactFlow, type NodeProps, type HandleProps } from 'reactflow';
+import { Handle, Position, useReactFlow, type NodeProps } from 'reactflow';
 import { cn } from '@/lib/utils';
-import type { CivicNode, NodeData, NodeType } from '@/lib/types';
+import type { CivicNode, NodeData } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
@@ -21,89 +21,33 @@ const nodeColorClasses: Record<string, string> = {
     resource: 'bg-indigo-900/50 border-indigo-500',
 };
 
-const AiHandle = (props: HandleProps & { node: CivicNode }) => {
-  const { node, type: handleType } = props;
-  const { t } = useI18n();
-  const { onAISuggestNode, onAIConnectExistingNode } = node.data;
-
-  const onSuggestClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onAISuggestNode) {
-      onAISuggestNode(node, handleType);
-    }
-  };
-
-  const onConnectExistingClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onAIConnectExistingNode) {
-      onAIConnectExistingNode(node, handleType);
-    }
-  }
-
-  const getTooltipPosition = () => {
-    switch (props.position) {
-      case Position.Top: return { top: -32, left: '50%', transform: 'translateX(-50%)' };
-      case Position.Bottom: return { bottom: -32, left: '50%', transform: 'translateX(-50%)' };
-      case Position.Left: return { left: -32, top: '50%', transform: 'translateY(-50%)' };
-      case Position.Right: return { right: -32, top: '50%', transform: 'translateY(-50%)' };
-    }
-  }
-
-  return (
-    <div className={cn("group relative", props.className)}>
-        <Handle {...props} className="!bg-primary transition-all group-hover:scale-125" />
-        <div 
-          className="absolute z-10 flex gap-1 scale-0 opacity-0 transition-all duration-200 group-hover:scale-100 group-hover:opacity-100"
-          style={getTooltipPosition()}
-        >
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                    size="icon"
-                    variant="ghost"
-                    className="h-6 w-6"
-                    onClick={onSuggestClick}
-                >
-                    <Wand2 className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t('suggestNewNode')}</p>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button 
-                    size="icon"
-                    variant="ghost"
-                    className="h-6 w-6"
-                    onClick={onConnectExistingClick}
-                >
-                    <Link className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t('connectToExisting')}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-    </div>
-  )
-}
-
 
 const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
   const { getNode } = useReactFlow();
   const colorClass = nodeColorClasses[data.type] || nodeColorClasses.problem;
+  const { t } = useI18n();
 
   const node = getNode(id) as CivicNode;
 
+  const onSuggestClick = (e: React.MouseEvent, handleType: 'source' | 'target') => {
+    e.stopPropagation();
+    if (data.onAISuggestNode) {
+      data.onAISuggestNode(node, handleType);
+    }
+  };
+
+  const onConnectExistingClick = (e: React.MouseEvent, handleType: 'source' | 'target') => {
+    e.stopPropagation();
+    if (data.onAIConnectExistingNode) {
+      data.onAIConnectExistingNode(node, handleType);
+    }
+  }
+
+
   return (
-    <>
-      <AiHandle type="target" position={Position.Top} node={node} />
-      <AiHandle type="target" position={Position.Left} node={node} />
+    <div className="relative">
+      <Handle type="target" position={Position.Top} className="!bg-primary" />
+      <Handle type="target" position={Position.Left} className="!bg-primary" />
       <Card className={cn(
         "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
         colorClass,
@@ -119,9 +63,46 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
              </CardContent>
         )}
       </Card>
-      <AiHandle type="source" position={Position.Right} node={node} />
-      <AiHandle type="source" position={Position.Bottom} node={node} />
-    </>
+      <Handle type="source" position={Position.Right} className="!bg-primary" />
+      <Handle type="source" position={Position.Bottom} className="!bg-primary" />
+
+      {selected && (
+         <div className="absolute bottom-[-15px] right-[-15px] z-10 flex gap-1 scale-100 opacity-100 transition-all duration-200">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                      size="icon"
+                      variant="default"
+                      className="h-7 w-7 rounded-full shadow-lg"
+                      onClick={(e) => onSuggestClick(e, 'source')}
+                  >
+                      <Wand2 className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t('suggestNewNode')}</p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                      size="icon"
+                      variant="default"
+                      className="h-7 w-7 rounded-full shadow-lg"
+                      onClick={(e) => onConnectExistingClick(e, 'source')}
+                  >
+                      <Link className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t('connectToExisting')}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+      )}
+    </div>
   );
 });
 
