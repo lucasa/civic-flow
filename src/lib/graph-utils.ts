@@ -15,7 +15,9 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
   g.setGraph({ rankdir: direction, nodesep: 100, ranksep: 70 });
   g.setDefaultEdgeLabel(() => ({}));
 
-  nodes.forEach((node) => {
+  const newNodes = nodes.map(node => ({...node}));
+
+  newNodes.forEach((node) => {
     g.setNode(node.id, { width: node.width || DEFAULT_WIDTH, height: node.height || DEFAULT_HEIGHT });
   });
 
@@ -25,7 +27,7 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
 
   dagre.layout(g);
 
-  const layoutedNodes = nodes.map((node) => {
+  const layoutedNodes = newNodes.map((node) => {
     const nodeWithPosition = g.node(node.id);
     const newNode = { ...node };
 
@@ -45,7 +47,7 @@ export const getLayoutedElements = (nodes: CivicNode[], edges: Edge[], options: 
 };
 
 export const getRadialLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => {
-  const layoutedNodes = [...nodes];
+  const layoutedNodes = [...nodes].map(n => ({...n}));
   const centerNode = layoutedNodes.find(n => n.data.type === 'problem') || layoutedNodes[0];
 
   if (!centerNode) return { nodes, edges };
@@ -72,7 +74,7 @@ export const getRadialLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => 
 
 
 export const getSemanticLayoutedElements = (nodes: CivicNode[], edges: Edge[]) => {
-  const layoutedNodes = [...nodes];
+  const layoutedNodes = [...nodes].map(n => ({...n}));
 
   const laneOrder: NodeType[] = ['rootCause', 'problem', 'solution', 'sideEffect', 'impediment', 'actor', 'resource'];
   const laneXPositions: Record<string, number> = {};
