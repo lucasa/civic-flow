@@ -77,7 +77,7 @@ function CivicFlowGraph() {
   const { toast } = useToast();
   const { fitView, getNodes, getEdges } = useReactFlow();
 
-  const getInitialState = () => {
+  const getInitialState = useCallback(() => {
     if (typeof window === 'undefined') {
       return { nodes: initialNodes, edges: initialEdges, aiHistory: [] };
     }
@@ -86,25 +86,26 @@ function CivicFlowGraph() {
       try {
         const parsedState = JSON.parse(savedState);
         if (parsedState.nodes && parsedState.edges) {
-          toast({ title: t('projectLoaded'), description: t('projectLoadedFromBrowser') });
+          // Toast will be shown in useEffect
           return {
             nodes: parsedState.nodes,
             edges: parsedState.edges,
             aiHistory: parsedState.aiHistory || [],
+            loadedFromStorage: true,
           };
         }
       } catch (e) {
         console.error("Failed to load state from localStorage", e);
       }
     }
-    return { nodes: initialNodes, edges: initialEdges, aiHistory: [] };
-  };
+    return { nodes: initialNodes, edges: initialEdges, aiHistory: [], loadedFromStorage: false };
+  }, []);
 
-  const initialState = getInitialState();
-  const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialState.nodes, edges: initialState.edges });
+  const initialStateRef = useRef(getInitialState());
+  const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo(initialStateRef.current);
   
-  const [nodes, setNodes] = useNodesState(initialState.nodes);
-  const [edges, setEdges] = useEdgesState(initialState.edges);
+  const [nodes, setNodes] = useNodesState(initialStateRef.current.nodes);
+  const [edges, setEdges] = useEdgesState(initialStateRef.current.edges);
   const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
   const [isDetailPaneOpen, setIsDetailPaneOpen] = useState(false);
   const detailPaneRef = useRef<DetailPaneHandle>(null);
@@ -117,7 +118,7 @@ function CivicFlowGraph() {
     handleType: 'source' | 'target' | null;
   }>({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
   const importInputRef = useRef<HTMLInputElement>(null);
-  const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>(initialState.aiHistory);
+  const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>(initialStateRef.current.aiHistory);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
 
   // Combine react-flow state with undo/redo state
@@ -176,7 +177,10 @@ function CivicFlowGraph() {
   
   useEffect(() => {
     onLayout('TB');
-  }, []); // Run only on initial mount
+    if (initialStateRef.current.loadedFromStorage) {
+      toast({ title: t('projectLoaded'), description: t('projectLoadedFromBrowser') });
+    }
+  }, [t, toast, onLayout]); // Run only on initial mount
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
