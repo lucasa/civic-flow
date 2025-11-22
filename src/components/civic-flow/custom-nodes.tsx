@@ -46,7 +46,7 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
   return (
     <div className="relative group">
       <Handle type="target" position={Position.Top} className="!bg-primary" />
-       <Handle type="target" position={Position.Left} className="!bg-primary" />
+      <Handle type="source" position={Position.Bottom} className="!bg-primary" />
       <Card className={cn(
         "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
         colorClass,
@@ -62,8 +62,6 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
              </CardContent>
         )}
       </Card>
-      <Handle type="source" position={Position.Bottom} className="!bg-primary" />
-       <Handle type="source" position={Position.Right} className="!bg-primary" />
 
       {selected && (
          <div className="absolute bottom-[-15px] right-[-15px] z-10 flex gap-1">
