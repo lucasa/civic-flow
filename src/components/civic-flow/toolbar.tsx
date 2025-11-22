@@ -12,7 +12,7 @@ import {
   DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon, LayoutGrid, CircleDot, Milestone } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon, LayoutGrid, CircleDot, Milestone, HardDrive } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -26,6 +26,7 @@ type ToolbarProps = {
   onLayout: (direction: LayoutDirection) => void;
   onAnalyze: () => void;
   onSave: () => void;
+  onSaveToBrowser: () => void;
   onImportClick: () => void;
   onShowHistory: () => void;
   isAnalyzing: boolean;
@@ -40,6 +41,7 @@ export function Toolbar({
     onLayout, 
     onAnalyze, 
     onSave, 
+    onSaveToBrowser,
     onImportClick, 
     onShowHistory, 
     isAnalyzing,
@@ -156,6 +158,10 @@ export function Toolbar({
         <Button variant="outline" onClick={onSave}>
           <Save className="mr-2 h-4 w-4" />
           {t('save')}
+        </Button>
+        <Button variant="outline" onClick={onSaveToBrowser}>
+          <HardDrive className="mr-2 h-4 w-4" />
+          {t('saveToBrowser')}
         </Button>
       </div>
     </div>

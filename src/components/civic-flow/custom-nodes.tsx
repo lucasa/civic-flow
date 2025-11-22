@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '../ui/button';
-import { Wand2, Link, BrainCircuit } from 'lucide-react';
+import { Wand2, Link, BrainCircuit, Pencil } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const nodeColorClasses: Record<string, string> = {
@@ -88,8 +88,14 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
   const onIntegrateNodeClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (data.onAIConnectExistingNode) {
-        // The handleType 'source' is arbitrary here, as the action is on the node itself
         data.onAIConnectExistingNode(node, 'source');
+    }
+  }
+
+  const onEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (data.onEditNode) {
+        data.onEditNode(node);
     }
   }
 
@@ -117,7 +123,7 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
         </Card>
         
         {selected && (
-            <div className="absolute -bottom-2 -right-2 z-10">
+            <div className="absolute -bottom-2 -right-12 z-10 flex flex-col gap-2">
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -125,8 +131,18 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
                                 <BrainCircuit className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent side="right">
                             <p>{t('connectToExisting')}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" variant="secondary" className="h-8 w-8 rounded-full shadow-lg" onClick={onEditClick}>
+                                <Pencil className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                            <p>{t('editNode')}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

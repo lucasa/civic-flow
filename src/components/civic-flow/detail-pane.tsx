@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { NodeIcon, nodeIcons } from './icons';
 import { Separator } from '../ui/separator';
@@ -30,6 +30,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
 import { forwardRef, useImperativeHandle, useEffect } from 'react';
+import { X } from 'lucide-react';
 
 const formSchema = z.object({
   label: z.string().min(1, 'Label is required'),
@@ -44,6 +45,7 @@ type DetailPaneProps = {
   node: CivicNode | null;
   onNodeUpdate: (id: string, data: Partial<NodeData>) => void;
   onNodeDelete: (id: string) => void;
+  onClose: () => void;
   className?: string;
 };
 
@@ -51,7 +53,7 @@ export type DetailPaneHandle = {
   submit: () => void;
 };
 
-export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node, onNodeUpdate, onNodeDelete, className }, ref) => {
+export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node, onNodeUpdate, onNodeDelete, onClose, className }, ref) => {
   const { t, tNodeType } = useI18n();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,6 +61,8 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
       label: '',
       description: '',
       cost: 0,
+      severity: undefined,
+      status: undefined,
       ...node?.data,
     },
   });
@@ -66,11 +70,15 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
   useEffect(() => {
     if (node) {
       form.reset({
-        ...{ label: '', description: '', cost: undefined, severity: undefined, status: undefined },
+        label: '',
+        description: '',
+        cost: 0,
+        severity: undefined,
+        status: undefined,
         ...node.data
       });
     }
-  }, [node, form.reset]);
+  }, [node, form]);
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     if (node) {
@@ -104,7 +112,10 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
   return (
     <div className={cn("overflow-hidden", className)}>
       <Tabs defaultValue="details" className="h-full flex flex-col">
-        <CardHeader className="p-4">
+        <CardHeader className="p-4 relative">
+            <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
             <div className="flex items-center space-x-2">
                 <NodeIcon type={node.data.type} className="h-6 w-6" />
                 <CardTitle className='font-headline'>{form.watch('label')}</CardTitle>
@@ -177,7 +188,7 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                     <Separator />
                     
                     <div className="grid grid-cols-2 gap-4">
-                      {['problem', 'rootCause', 'impediment', 'sideEffect'].includes(node.data.type) && (
+                      {['problem', 'rootCause', 'impediment', 'sideEffect'].includes(form.watch('type')) && (
                         <FormField
                           control={form.control}
                           name="severity"
@@ -197,7 +208,7 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                         />
                       )}
 
-                      {['solution', 'resource'].includes(node.data.type) && (
+                      {['solution', 'resource'].includes(form.watch('type')) && (
                         <FormField
                             control={form.control}
                             name="cost"
@@ -212,7 +223,7 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                         />
                       )}
 
-                      {['solution'].includes(node.data.type) && (
+                      {['solution'].includes(form.watch('type')) && (
                         <FormField
                           control={form.control}
                           name="status"

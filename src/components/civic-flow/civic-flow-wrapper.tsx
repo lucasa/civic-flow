@@ -70,21 +70,81 @@ const initialEdges: CivicEdge[] = [
   { id: 'e10-4', source: '10', target: '4', label: 'financia', type: 'custom', data: {} },
 ];
 
+const GRAPH_STORAGE_KEY = 'civicflow-graph';
+
 function CivicFlowGraph() {
   const { t, tNodeType } = useI18n();
   const { toast } = useToast();
   const { fitView, getNodes, getEdges } = useReactFlow();
 
-  const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialNodes, edges: initialEdges });
+  const getInitialState = () => {
+    if (typeof window === 'undefined') {
+      return { nodes: initialNodes, edges: initialEdges, aiHistory: [] };
+    }
+    const savedState = localStorage.getItem(GRAPH_STORAGE_KEY);
+    if (savedState) {
+      try {
+        const parsedState = JSON.parse(savedState);
+        if (parsedState.nodes && parsedState.edges) {
+          toast({ title: t('projectLoaded'), description: t('projectLoadedFromBrowser') });
+          return {
+            nodes: parsedState.nodes,
+            edges: parsedState.edges,
+            aiHistory: parsedState.aiHistory || [],
+          };
+        }
+      } catch (e) {
+        console.error("Failed to load state from localStorage", e);
+      }
+    }
+    return { nodes: initialNodes, edges: initialEdges, aiHistory: [] };
+  };
+
+  const initialState = getInitialState();
+  const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialState.nodes, edges: initialState.edges });
+  
+  const [nodes, setNodes] = useNodesState(initialState.nodes);
+  const [edges, setEdges] = useEdgesState(initialState.edges);
+  const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
+  const [isDetailPaneOpen, setIsDetailPaneOpen] = useState(false);
+  const detailPaneRef = useRef<DetailPaneHandle>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [suggestionModalState, setSuggestionModalState] = useState<{
+    open: boolean;
+    type: 'node' | 'connection' | 'insight';
+    suggestions: any[];
+    sourceNode: CivicNode | null;
+    handleType: 'source' | 'target' | null;
+  }>({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>(initialState.aiHistory);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+
+  // Combine react-flow state with undo/redo state
+  useEffect(() => {
+    setNodes(graphState.nodes);
+    setEdges(graphState.edges);
+  }, [graphState, setNodes, setEdges]);
   
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      // Find selection changes
+      const selectionChange = changes.find(c => c.type === 'select');
+      if (selectionChange && selectionChange.type === 'select') {
+        const node = getNodes().find(n => n.id === selectionChange.id);
+        if (node && selectionChange.selected) {
+          setSelectedNode(node);
+        } else {
+          setSelectedNode(null);
+          setIsDetailPaneOpen(false); // Close pane when deselecting
+        }
+      }
       setGraphState({
         ...graphState,
         nodes: applyNodeChanges(changes, graphState.nodes),
       });
     },
-    [graphState, setGraphState]
+    [graphState, setGraphState, getNodes]
   );
   
   const onEdgesChange = useCallback(
@@ -96,7 +156,28 @@ function CivicFlowGraph() {
     },
     [graphState, setGraphState]
   );
+
+  const onLayout = useCallback((layoutType: LayoutDirection) => {
+    let layoutedElements;
+    if (layoutType === 'radial') {
+        layoutedElements = getRadialLayoutedElements(graphState.nodes, graphState.edges);
+    } else if (layoutType === 'semantic') {
+        layoutedElements = getSemanticLayoutedElements(graphState.nodes, graphState.edges);
+    } else {
+        layoutedElements = getLayoutedElements(graphState.nodes, graphState.edges, { direction: layoutType });
+    }
+    
+    setGraphState({ nodes: layoutedElements.nodes, edges: layoutedElements.edges });
+
+    window.setTimeout(() => {
+      fitView({ duration: 500, padding: 0.1 });
+    }, 100);
+  }, [graphState, setGraphState, fitView]);
   
+  useEffect(() => {
+    onLayout('TB');
+  }, []); // Run only on initial mount
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
@@ -115,21 +196,6 @@ function CivicFlowGraph() {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo]);
-
-
-  const [selectedNode, setSelectedNode] = useState<CivicNode | null>(null);
-  const detailPaneRef = useRef<DetailPaneHandle>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [suggestionModalState, setSuggestionModalState] = useState<{
-    open: boolean;
-    type: 'node' | 'connection' | 'insight';
-    suggestions: any[];
-    sourceNode: CivicNode | null;
-    handleType: 'source' | 'target' | null;
-  }>({ open: false, type: 'node', suggestions: [], sourceNode: null, handleType: null });
-  const importInputRef = useRef<HTMLInputElement>(null);
-  const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>([]);
-  const [historyModalOpen, setHistoryModalOpen] = useState(false);
   
   const onConnect = useCallback(
     async (params: Connection) => {
@@ -176,34 +242,14 @@ function CivicFlowGraph() {
     },
     [setGraphState, graphState, toast, t]
   );
-  
-  const onNodeClick = useCallback((_: React.MouseEvent, node: CivicNode) => {
-    setSelectedNode(node);
-  }, []);
 
   const onPaneClick = useCallback(() => {
     if (detailPaneRef.current) {
       detailPaneRef.current.submit();
     }
     setSelectedNode(null);
+    setIsDetailPaneOpen(false);
   }, []);
-
-  const onLayout = useCallback((layoutType: LayoutDirection) => {
-    let layoutedElements;
-    if (layoutType === 'radial') {
-        layoutedElements = getRadialLayoutedElements(graphState.nodes, graphState.edges);
-    } else if (layoutType === 'semantic') {
-        layoutedElements = getSemanticLayoutedElements(graphState.nodes, graphState.edges);
-    } else {
-        layoutedElements = getLayoutedElements(graphState.nodes, graphState.edges, { direction: layoutType });
-    }
-    
-    setGraphState({ nodes: layoutedElements.nodes, edges: layoutedElements.edges });
-
-    window.setTimeout(() => {
-      fitView({ duration: 500, padding: 0.1 });
-    }, 100);
-  }, [graphState, setGraphState, fitView]);
 
   const onAddNode = useCallback((type: NodeType) => {
     const newNode: CivicNode = {
@@ -230,7 +276,13 @@ function CivicFlowGraph() {
         edges: graphState.edges.filter(e => e.source !== id && e.target !== id)
     });
     setSelectedNode(null);
+    setIsDetailPaneOpen(false);
   }, [graphState, setGraphState]);
+
+  const onEditNode = useCallback((node: CivicNode) => {
+    setSelectedNode(node);
+    setIsDetailPaneOpen(true);
+  }, []);
   
   const onAnalyze = useCallback(async () => {
     setIsAnalyzing(true);
@@ -510,6 +562,26 @@ function CivicFlowGraph() {
     }, 100);
   }, [aiHistory, t, toast, getNodes, getEdges]);
 
+  const onSaveToBrowser = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (detailPaneRef.current) {
+      detailPaneRef.current.submit();
+    }
+    setTimeout(() => {
+      const saveData = {
+        nodes: getNodes(),
+        edges: getEdges(),
+        aiHistory: aiHistory,
+      };
+      localStorage.setItem(GRAPH_STORAGE_KEY, JSON.stringify(saveData, null, 2));
+      toast({
+        title: t('projectSaved'),
+        description: t('projectSavedToBrowser'),
+      });
+    }, 100);
+  }, [aiHistory, getNodes, getEdges, t, toast]);
+
+
   const onImportClick = useCallback(() => {
     importInputRef.current?.click();
   }, []);
@@ -524,11 +596,7 @@ function CivicFlowGraph() {
           const data = JSON.parse(content);
           if (data.nodes && data.edges) {
             resetGraphState({nodes: data.nodes, edges: data.edges});
-            if (data.aiHistory) {
-              setAiHistory(data.aiHistory);
-            } else {
-              setAiHistory([]);
-            }
+            setAiHistory(data.aiHistory || []);
             toast({
               title: t('projectLoaded'),
               description: t('projectLoadedDesc'),
@@ -556,16 +624,17 @@ function CivicFlowGraph() {
   }, [resetGraphState, toast, t, fitView]);
 
   // Pass the AI callbacks to nodeTypes through the data object
-  const augmentedNodes = graphState.nodes.map(n => ({
+  const augmentedNodes = nodes.map(n => ({
     ...n,
     data: {
       ...n.data,
       onAISuggestNode,
       onAIConnectExistingNode,
+      onEditNode,
     }
   }))
 
-  const augmentedEdges = graphState.edges.map(e => ({
+  const augmentedEdges = edges.map(e => ({
     ...e,
     data: {
       ...e.data,
@@ -579,7 +648,8 @@ function CivicFlowGraph() {
             onAddNode={onAddNode} 
             onLayout={onLayout} 
             onAnalyze={onAnalyze} 
-            onSave={onSave} 
+            onSave={onSave}
+            onSaveToBrowser={onSaveToBrowser} 
             onImportClick={onImportClick} 
             onShowHistory={() => setHistoryModalOpen(true)} 
             isAnalyzing={isAnalyzing}
@@ -602,7 +672,7 @@ function CivicFlowGraph() {
             suggestions={suggestionModalState.suggestions}
             suggestionType={suggestionModalState.type}
             sourceNode={suggestionModalState.sourceNode}
-            nodes={graphState.nodes}
+            nodes={nodes}
         />
          <AIHistoryModal
             isOpen={historyModalOpen}
@@ -617,7 +687,6 @@ function CivicFlowGraph() {
                     onNodesChange={onNodesChange}
                     onEdgesChange={onEdgesChange}
                     onConnect={onConnect}
-                    onNodeClick={onNodeClick}
                     onPaneClick={onPaneClick}
                     nodeTypes={nodeTypes}
                     edgeTypes={edgeTypes}
@@ -631,9 +700,15 @@ function CivicFlowGraph() {
             </main>
             <aside className={cn(
               "shrink-0 border-l bg-card/50 overflow-y-auto transition-all duration-300",
-              selectedNode ? "w-[350px]" : "w-0 border-l-0"
+              isDetailPaneOpen ? "w-[350px]" : "w-0 border-l-0"
             )}>
-                <DetailPane ref={detailPaneRef} node={selectedNode} onNodeUpdate={onNodeUpdate} onNodeDelete={onNodeDelete} />
+                <DetailPane 
+                  ref={detailPaneRef} 
+                  node={selectedNode} 
+                  onNodeUpdate={onNodeUpdate} 
+                  onNodeDelete={onNodeDelete} 
+                  onClose={() => setIsDetailPaneOpen(false)} 
+                />
             </aside>
         </div>
     </div>
