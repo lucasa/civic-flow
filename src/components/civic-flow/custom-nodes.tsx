@@ -85,10 +85,11 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
 
   const node = getNode(id) as CivicNode;
   
-  const onGraphIntegrateClick = (e: React.MouseEvent) => {
+  const onIntegrateNodeClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (data.onAnalyze) {
-      data.onAnalyze();
+    if (data.onAIConnectExistingNode) {
+        // The handleType 'source' is arbitrary here, as the action is on the node itself
+        data.onAIConnectExistingNode(node, 'source');
     }
   }
 
@@ -120,12 +121,12 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button size="icon" variant="default" className="h-8 w-8 rounded-full shadow-lg" onClick={onGraphIntegrateClick}>
+                            <Button size="icon" variant="default" className="h-8 w-8 rounded-full shadow-lg" onClick={onIntegrateNodeClick}>
                                 <BrainCircuit className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                            <p>{t('aiInsights')}</p>
+                            <p>{t('connectToExisting')}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
