@@ -29,7 +29,7 @@ import { Separator } from '../ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
-import { forwardRef, useImperativeHandle } from 'react';
+import { forwardRef, useImperativeHandle, useEffect } from 'react';
 
 const formSchema = z.object({
   label: z.string().min(1, 'Label is required'),
@@ -55,8 +55,22 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
   const { t, tNodeType } = useI18n();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: node?.data,
+    defaultValues: {
+      label: '',
+      description: '',
+      cost: 0,
+      ...node?.data,
+    },
   });
+
+  useEffect(() => {
+    if (node) {
+      form.reset({
+        ...{ label: '', description: '', cost: undefined, severity: undefined, status: undefined },
+        ...node.data
+      });
+    }
+  }, [node, form.reset]);
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     if (node) {
@@ -163,14 +177,14 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                     <Separator />
                     
                     <div className="grid grid-cols-2 gap-4">
-                      {['problem', 'rootCause', 'impediment'].includes(node.data.type) && (
+                      {['problem', 'rootCause', 'impediment', 'sideEffect'].includes(node.data.type) && (
                         <FormField
                           control={form.control}
                           name="severity"
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{t('severity')}</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl><SelectTrigger><SelectValue placeholder={t('setSeverity')} /></SelectTrigger></FormControl>
                                 <SelectContent>
                                   <SelectItem value="low">{t('low')}</SelectItem>
@@ -191,7 +205,7 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                                 <FormItem>
                                     <FormLabel>{t('cost')}</FormLabel>
                                     <FormControl>
-                                        <Input type="number" placeholder={t('costPlaceholder')} {...field} />
+                                        <Input type="number" placeholder={t('costPlaceholder')} {...field} value={field.value ?? ''} />
                                     </FormControl>
                                 </FormItem>
                             )}
@@ -205,7 +219,7 @@ export const DetailPane = forwardRef<DetailPaneHandle, DetailPaneProps>(({ node,
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{t('status')}</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl><SelectTrigger><SelectValue placeholder={t('setStatus')} /></SelectTrigger></FormControl>
                                 <SelectContent>
                                   <SelectItem value="idea">{t('idea')}</SelectItem>
