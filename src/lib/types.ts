@@ -66,6 +66,7 @@ export type NodeData = {
   reason?: string; // For AI suggestions
   onAISuggestNode?: (node: CivicNode, handleType: 'source' | 'target') => void; // Callback for AI suggestion
   onAIConnectExistingNode?: (node: CivicNode, handleType: 'source' | 'target') => void;
+  onAnalyze?: () => void;
 };
 
 export type EdgeData = {

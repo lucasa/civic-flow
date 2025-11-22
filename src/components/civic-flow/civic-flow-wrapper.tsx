@@ -562,6 +562,7 @@ function CivicFlowGraph() {
       ...n.data,
       onAISuggestNode,
       onAIConnectExistingNode,
+      onAnalyze,
     }
   }))
 

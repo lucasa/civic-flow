@@ -7,6 +7,7 @@ import {
   User,
   Database,
   LocateFixed,
+  BrainCircuit,
   LucideProps,
 } from 'lucide-react';
 import type { NodeType } from '@/lib/types';

@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '../ui/button';
-import { Wand2, Link } from 'lucide-react';
+import { Wand2, Link, BrainCircuit } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 const nodeColorClasses: Record<string, string> = {
@@ -81,8 +81,16 @@ const AiHandle = ({ node, handleType, position, className }: { node: CivicNode, 
 const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
   const { getNode } = useReactFlow();
   const colorClass = nodeColorClasses[data.type] || nodeColorClasses.problem;
+  const { t } = useI18n();
 
   const node = getNode(id) as CivicNode;
+  
+  const onGraphIntegrateClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (data.onAnalyze) {
+      data.onAnalyze();
+    }
+  }
 
   return (
     <div className="relative">
@@ -106,6 +114,23 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
                 </CardContent>
             )}
         </Card>
+        
+        {selected && (
+            <div className="absolute -bottom-2 -right-2 z-10">
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button size="icon" variant="default" className="h-8 w-8 rounded-full shadow-lg" onClick={onGraphIntegrateClick}>
+                                <BrainCircuit className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{t('aiInsights')}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </div>
+        )}
     </div>
   );
 });
