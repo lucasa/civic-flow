@@ -38,44 +38,43 @@ const AiHandle = ({ node, handleType, position, className }: { node: CivicNode, 
         }
     }
 
-    if (!node.selected) {
-        return <Handle type={handleType} position={position} className="opacity-0" />;
-    }
-
     return (
         <div className={cn("absolute group", className)}>
             <Handle type={handleType} position={position} className="!bg-primary opacity-50 group-hover:opacity-100 transition-opacity" />
-            <div className="absolute z-10 flex gap-1 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+            
+            {node.selected && (
+                 <div className="absolute z-10 flex gap-1 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
                     style={{
                     ...(position === Position.Top && { top: '-20px', left: '50%' }),
                     ...(position === Position.Bottom && { bottom: '-20px', left: '50%' }),
                     ...(position === Position.Left && { left: '-20px', top: '50%' }),
                     ...(position === Position.Right && { right: '-20px', top: '50%' }),
                     }}
-            >
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onSuggestClick}>
-                                <Wand2 className="h-4 w-4" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{t('suggestNewNode')}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onConnectExistingClick}>
-                                <Link className="h-4 w-4" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{t('connectToExisting')}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </div>
+                >
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onSuggestClick}>
+                                    <Wand2 className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{t('suggestNewNode')}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button size="icon" variant="default" className="h-7 w-7 rounded-full shadow-lg" onClick={onConnectExistingClick}>
+                                    <Link className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{t('connectToExisting')}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </div>
+            )}
         </div>
     );
 };
@@ -89,26 +88,26 @@ const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
 
   return (
     <div className="relative">
-      <AiHandle node={node} handleType="target" position={Position.Top} className="top-0 left-1/2 -translate-x-1/2" />
-      <AiHandle node={node} handleType="source" position={Position.Bottom} className="bottom-0 left-1/2 -translate-x-1/2" />
-      <AiHandle node={node} handleType="target" position={Position.Left} className="left-0 top-1/2 -translate-y-1/2" />
-      <AiHandle node={node} handleType="source" position={Position.Right} className="right-0 top-1/2 -translate-y-1/2" />
-      
-      <Card className={cn(
-        "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
-        colorClass,
-        selected && 'ring-2 ring-accent shadow-accent/50'
-      )}>
-        <CardHeader className="flex flex-row items-start space-x-3 space-y-0 p-3">
-          <NodeIcon type={data.type} className="h-5 w-5 text-foreground/80 mt-1 shrink-0" />
-          <CardTitle className="text-sm font-medium font-headline leading-tight">{data.label}</CardTitle>
-        </CardHeader>
-        {data.description && (
-             <CardContent className="p-3 pt-0 text-xs text-foreground/70">
-                <p>{data.description}</p>
-             </CardContent>
-        )}
-      </Card>
+        <AiHandle node={node} handleType="target" position={Position.Top} className="top-0 left-1/2 -translate-x-1/2" />
+        <AiHandle node={node} handleType="source" position={Position.Bottom} className="bottom-0 left-1/2 -translate-x-1/2" />
+        <AiHandle node={node} handleType="target" position={Position.Left} className="left-0 top-1/2 -translate-y-1/2" />
+        <AiHandle node={node} handleType="source" position={Position.Right} className="right-0 top-1/2 -translate-y-1/2" />
+
+        <Card className={cn(
+            "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
+            colorClass,
+            selected && 'ring-2 ring-accent shadow-accent/50'
+        )}>
+            <CardHeader className="flex flex-row items-start space-x-3 space-y-0 p-3">
+            <NodeIcon type={data.type} className="h-5 w-5 text-foreground/80 mt-1 shrink-0" />
+            <CardTitle className="text-sm font-medium font-headline leading-tight">{data.label}</CardTitle>
+            </CardHeader>
+            {data.description && (
+                <CardContent className="p-3 pt-0 text-xs text-foreground/70">
+                    <p>{data.description}</p>
+                </CardContent>
+            )}
+        </Card>
     </div>
   );
 });
