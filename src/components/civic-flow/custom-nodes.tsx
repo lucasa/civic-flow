@@ -94,7 +94,7 @@ const AiHandle = (props: HandleProps & { node: CivicNode }) => {
 }
 
 
-const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }: NodeProps<NodeData>) => {
+const CustomNode = memo(({ data, selected, id }: NodeProps<NodeData>) => {
   const { getNode } = useReactFlow();
   const colorClass = nodeColorClasses[data.type] || nodeColorClasses.problem;
 
@@ -102,7 +102,8 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }:
 
   return (
     <>
-      <AiHandle type="target" position={targetPosition || Position.Top} node={node} />
+      <AiHandle type="target" position={Position.Top} node={node} />
+      <AiHandle type="target" position={Position.Left} node={node} />
       <Card className={cn(
         "w-auto min-w-[200px] max-w-[250px] shadow-lg transition-all duration-150 ease-in-out whitespace-pre-wrap",
         colorClass,
@@ -118,7 +119,8 @@ const CustomNode = memo(({ data, sourcePosition, targetPosition, selected, id }:
              </CardContent>
         )}
       </Card>
-      <AiHandle type="source" position={sourcePosition || Position.Bottom} node={node} />
+      <AiHandle type="source" position={Position.Right} node={node} />
+      <AiHandle type="source" position={Position.Bottom} node={node} />
     </>
   );
 });

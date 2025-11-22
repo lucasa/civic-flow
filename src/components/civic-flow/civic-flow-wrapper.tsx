@@ -73,28 +73,28 @@ const initialEdges: CivicEdge[] = [
 function CivicFlowGraph() {
   const { t, tNodeType } = useI18n();
   const { toast } = useToast();
-  const { fitView } = useReactFlow();
+  const { fitView, getNodes, getEdges } = useReactFlow();
 
   const { state: graphState, set: setGraphState, reset: resetGraphState, undo, redo, canUndo, canRedo } = useUndoRedo({ nodes: initialNodes, edges: initialEdges });
   
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
       setGraphState({
+        ...graphState,
         nodes: applyNodeChanges(changes, graphState.nodes),
-        edges: graphState.edges,
       });
     },
-    [graphState.nodes, graphState.edges, setGraphState]
+    [graphState, setGraphState]
   );
   
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
       setGraphState({
-        nodes: graphState.nodes,
+        ...graphState,
         edges: applyEdgeChanges(changes, graphState.edges),
       });
     },
-    [graphState.nodes, graphState.edges, setGraphState]
+    [graphState, setGraphState]
   );
   
   useEffect(() => {
@@ -203,7 +203,7 @@ function CivicFlowGraph() {
     window.setTimeout(() => {
       fitView({ duration: 500, padding: 0.1 });
     }, 100);
-  }, [graphState.nodes, graphState.edges, setGraphState, fitView]);
+  }, [graphState, setGraphState, fitView]);
 
   const onAddNode = useCallback((type: NodeType) => {
     const newNode: CivicNode = {
@@ -442,14 +442,14 @@ function CivicFlowGraph() {
         (selectedSuggestions as MissingNodeSuggestion[]).forEach((suggestion, index) => {
             const newNode: CivicNode = {
                 id: `insight-${Date.now()}-${index}`,
-                type: suggestion.type,
+                type: suggestion.type as NodeType,
                 position: { 
                     x: Math.random() * 800,
                     y: Math.random() * 600,
                 },
                 data: {
                     label: suggestion.label,
-                    type: suggestion.type,
+                    type: suggestion.type as NodeType,
                     description: suggestion.reason
                 },
             };
@@ -491,8 +491,8 @@ function CivicFlowGraph() {
     
     setTimeout(() => {
         const saveData = {
-            nodes: graphState.nodes,
-            edges: graphState.edges,
+            nodes: getNodes(),
+            edges: getEdges(),
             aiHistory: aiHistory,
         };
         const jsonString = JSON.stringify(saveData, null, 2);
@@ -508,7 +508,7 @@ function CivicFlowGraph() {
         description: t('projectSavedDesc'),
         });
     }, 100);
-  }, [aiHistory, t, toast, graphState]);
+  }, [aiHistory, t, toast, getNodes, getEdges]);
 
   const onImportClick = useCallback(() => {
     importInputRef.current?.click();
@@ -647,5 +647,3 @@ export default function CivicFlowWrapper() {
     </ReactFlowProvider>
   );
 }
-
-    
