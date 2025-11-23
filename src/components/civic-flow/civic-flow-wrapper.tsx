@@ -635,6 +635,7 @@ function CivicFlowGraph() {
   }, [resetGraphState, toast, t, fitView]);
 
   const onGenerateProject = useCallback(async (prompt: string) => {
+    console.log('Client: onGenerateProject triggered with prompt:', prompt);
     setIsAnalyzing(true);
     setGenerateProjectModalOpen(false);
     toast({ title: t('aiGeneratingProject'), description: t('aiGeneratingProjectDesc') });
@@ -651,7 +652,7 @@ function CivicFlowGraph() {
         throw new Error("Invalid project structure returned by AI.");
       }
     } catch (error) {
-      console.error("AI project generation failed:", error);
+      console.error("Client: AI project generation failed:", error);
       toast({
         variant: 'destructive',
         title: t('aiError'),
