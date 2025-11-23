@@ -4,10 +4,13 @@ import { generateMissingNodes as generateMissingNodesFlow } from '@/ai/flows/gen
 import { suggestNextNode as suggestNextNodeFlow } from '@/ai/flows/suggest-next-node';
 import { suggestSemanticConnection as suggestSemanticConnectionFlow } from '@/ai/flows/suggest-semantic-connection';
 import { suggestExistingConnection as suggestExistingConnectionFlow } from '@/ai/flows/suggest-existing-connection';
+import { generateProjectFromPrompt as generateProjectFromPromptFlow } from '@/ai/flows/generate-project-from-prompt';
+
 import type { GenerateMissingNodesInput, GenerateMissingNodesOutput } from '@/ai/flows/generate-missing-nodes';
 import type { SuggestNextNodeInput, SuggestNextNodeOutput } from '@/ai/flows/suggest-next-node';
 import type { SuggestSemanticConnectionInput, SuggestSemanticConnectionOutput } from '@/ai/flows/suggest-semantic-connection';
 import type { SuggestExistingConnectionInput, SuggestExistingConnectionOutput } from '@/ai/flows/suggest-existing-connection';
+import type { GenerateProjectInput, GenerateProjectOutput } from '@/ai/flows/generate-project-from-prompt';
 
 export async function suggestSemanticConnection(input: SuggestSemanticConnectionInput): Promise<SuggestSemanticConnectionOutput> {
   // In a real app, add validation and error handling
@@ -28,3 +31,7 @@ export async function suggestExistingConnection(input: SuggestExistingConnection
   // In a real app, add validation and error handling
   return suggestExistingConnectionFlow(input);
 }
+
+export async function generateProjectFromPrompt(input: GenerateProjectInput): Promise<GenerateProjectOutput> {
+  // In a real app, add validation and error handling
+  return generateProjectFrom

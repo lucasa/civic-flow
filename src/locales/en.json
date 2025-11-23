@@ -55,7 +55,8 @@
   "aiGeneratingDesc": "Please wait while the AI generates suggestions.",
   "addedNewNode": "Added a new '{{type}}' node.",
   "couldNotSuggestNode": "The AI could not suggest a new node.",
-  "save": "Save File",
+  "save": "Save",
+  "saveAsFile": "Save as File",
   "saveToBrowser": "Save to Browser",
   "projectSaved": "Project Saved",
   "projectSavedDesc": "Your project has been saved as a .civicflow file.",
@@ -101,5 +102,13 @@
   "hierarchicalTB": "Top to Bottom",
   "hierarchicalLR": "Left to Right",
   "radial": "Radial",
-  "semanticLanes": "Semantic Lanes"
-}
+  "semanticLanes": "Semantic Lanes",
+  "newFromAI": "New with AI",
+  "newFromAITitle": "Generate New Project with AI",
+  "newFromAIDescription": "Describe the problem or scenario you want to map out, and the AI will generate a starting diagram for you.",
+  "newFromAIPromptPlaceholder": "e.g., 'High rates of stray dogs in urban neighborhoods'",
+  "generate": "Generate",
+  "aiGeneratingProject": "AI is building...",
+  "aiGeneratingProjectDesc": "Please wait a moment while the AI creates your new project.",
+  "projectGenerated": "Project Generated",
+  "projectGeneratedSuccess": "A

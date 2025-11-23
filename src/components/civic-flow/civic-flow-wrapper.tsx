@@ -19,7 +19,7 @@ import ReactFlow, {
   type EdgeChange,
 } from 'reactflow';
 
-import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection } from '@/app/actions';
+import { generateMissingNodes, suggestSemanticConnection, suggestNextNode, suggestExistingConnection, generateProjectFromPrompt } from '@/app/actions';
 import { getLayoutedElements, getSemanticLayoutedElements, getRadialLayoutedElements, type LayoutDirection } from '@/lib/graph-utils';
 import type { CivicNode, CivicEdge, NodeData, NodeType, NodeSuggestion, ConnectionSuggestion, AppliedAISuggestion, MissingNodeSuggestion } from '@/lib/types';
 import { nodeTypes } from './custom-nodes';
@@ -28,6 +28,7 @@ import { Toolbar } from './toolbar';
 import { DetailPane, type DetailPaneHandle } from './detail-pane';
 import { AISuggestionModal } from './ai-suggestion-modal';
 import { AIHistoryModal } from './ai-history-modal';
+import { GenerateProjectModal } from './generate-project-modal';
 import { useToast } from '@/hooks/use-toast';
 import { useI18n } from '@/hooks/use-i18n';
 import { cn } from '@/lib/utils';
@@ -120,6 +121,7 @@ function CivicFlowGraph() {
   const importInputRef = useRef<HTMLInputElement>(null);
   const [aiHistory, setAiHistory] = useState<AppliedAISuggestion[]>(initialStateRef.current.aiHistory);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [generateProjectModalOpen, setGenerateProjectModalOpen] = useState(false);
 
   // Combine react-flow state with undo/redo state
   useEffect(() => {
@@ -135,7 +137,10 @@ function CivicFlowGraph() {
         const node = getNodes().find(n => n.id === selectionChange.id);
         if (node && selectionChange.selected) {
           setSelectedNode(node);
-        } else {
+        } else if (!selectionChange.selected) {
+          if (detailPaneRef.current) {
+            detailPaneRef.current.submit();
+          }
           setSelectedNode(null);
           setIsDetailPaneOpen(false); // Close pane when deselecting
         }
@@ -178,9 +183,10 @@ function CivicFlowGraph() {
   useEffect(() => {
     onLayout('TB');
     if (initialStateRef.current.loadedFromStorage) {
-      toast({ title: t('projectLoaded'), description: t('projectLoadedFromBrowser') });
+        toast({ title: t('projectLoaded'), description: t('projectLoadedFromBrowser') });
     }
-  }, [t, toast, onLayout]); // Run only on initial mount
+}, [onLayout, t, toast]); // Dependency array only includes what's needed for this effect.
+
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -627,6 +633,34 @@ function CivicFlowGraph() {
     }
   }, [resetGraphState, toast, t, fitView]);
 
+  const onGenerateProject = useCallback(async (prompt: string) => {
+    setIsAnalyzing(true);
+    setGenerateProjectModalOpen(false);
+    toast({ title: t('aiGeneratingProject'), description: t('aiGeneratingProjectDesc') });
+    try {
+      const result = await generateProjectFromPrompt({ prompt });
+      if (result.nodes && result.edges) {
+        resetGraphState({ nodes: result.nodes, edges: result.edges });
+        setAiHistory([]); // Reset history for the new project
+        toast({ title: t('projectGenerated'), description: t('projectGeneratedSuccess') });
+        window.setTimeout(() => {
+          onLayout('TB');
+        }, 100);
+      } else {
+        throw new Error("Invalid project structure returned by AI.");
+      }
+    } catch (error) {
+      console.error("AI project generation failed:", error);
+      toast({
+        variant: 'destructive',
+        title: t('aiError'),
+        description: t('projectGeneratedError'),
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }, [resetGraphState, toast, t, onLayout]);
+
   // Pass the AI callbacks to nodeTypes through the data object
   const augmentedNodes = nodes.map(n => ({
     ...n,
@@ -655,7 +689,8 @@ function CivicFlowGraph() {
             onSave={onSave}
             onSaveToBrowser={onSaveToBrowser} 
             onImportClick={onImportClick} 
-            onShowHistory={() => setHistoryModalOpen(true)} 
+            onShowHistory={() => setHistoryModalOpen(true)}
+            onGenerateProject={() => setGenerateProjectModalOpen(true)}
             isAnalyzing={isAnalyzing}
             onUndo={undo}
             onRedo={redo}
@@ -678,10 +713,16 @@ function CivicFlowGraph() {
             sourceNode={suggestionModalState.sourceNode}
             nodes={nodes}
         />
-         <AIHistoryModal
+        <AIHistoryModal
             isOpen={historyModalOpen}
             onClose={() => setHistoryModalOpen(false)}
             history={aiHistory}
+        />
+        <GenerateProjectModal
+          isOpen={generateProjectModalOpen}
+          onClose={() => setGenerateProjectModalOpen(false)}
+          onGenerate={onGenerateProject}
+          isGenerating={isAnalyzing}
         />
         <div className="flex-grow flex">
             <main className="flex-grow h-full">
@@ -726,5 +767,3 @@ export default function CivicFlowWrapper() {
     </ReactFlowProvider>
   );
 }
-
-    

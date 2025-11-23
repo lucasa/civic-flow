@@ -55,7 +55,8 @@
   "aiGeneratingDesc": "Por favor, aguarde enquanto a IA gera sugestões.",
   "addedNewNode": "Adicionado um novo nó '{{type}}'.",
   "couldNotSuggestNode": "A IA não pôde sugerir um novo nó.",
-  "save": "Salvar Arquivo",
+  "save": "Salvar",
+  "saveAsFile": "Salvar como Arquivo",
   "saveToBrowser": "Salvar no Navegador",
   "projectSaved": "Projeto Salvo",
   "projectSavedDesc": "Seu projeto foi salvo como um arquivo .civicflow.",
@@ -101,5 +102,14 @@
   "hierarchicalTB": "De Cima para Baixo",
   "hierarchicalLR": "Da Esquerda para Direita",
   "radial": "Radial",
-  "semanticLanes": "Raias Semânticas"
-}
+  "semanticLanes": "Raias Semânticas",
+  "newFromAI": "Novo com IA",
+  "newFromAITitle": "Gerar Novo Projeto com IA",
+  "newFromAIDescription": "Descreva o problema ou cenário que você deseja mapear, e a IA irá gerar um diagrama inicial para você.",
+  "newFromAIPromptPlaceholder": "ex: 'Altas taxas de cães de rua em bairros urbanos'",
+  "generate": "Gerar",
+  "aiGeneratingProject": "IA está construindo...",
+  "aiGeneratingProjectDesc": "Por favor, aguarde um momento enquanto a IA cria seu novo projeto.",
+  "projectGenerated": "Projeto Gerado",
+  "projectGeneratedSuccess": "Um novo projeto foi gerado com sucesso pela IA.",
+message-too-long

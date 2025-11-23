@@ -12,7 +12,7 @@ import {
   DropdownMenuSubContent
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon, LayoutGrid, CircleDot, Milestone, HardDrive } from "lucide-react"
+import { Plus, Wand2, Bot, Languages, Rows3, Save, FileUp, History, Undo2, Redo2, Sun, Moon, LayoutGrid, CircleDot, Milestone, HardDrive, Sparkles } from "lucide-react"
 import type { NodeType } from "@/lib/types";
 import { nodeIcons, NodeIcon } from "./icons";
 import { useI18n } from "@/hooks/use-i18n";
@@ -29,6 +29,7 @@ type ToolbarProps = {
   onSaveToBrowser: () => void;
   onImportClick: () => void;
   onShowHistory: () => void;
+  onGenerateProject: () => void;
   isAnalyzing: boolean;
   onUndo: () => void;
   onRedo: () => void;
@@ -44,6 +45,7 @@ export function Toolbar({
     onSaveToBrowser,
     onImportClick, 
     onShowHistory, 
+    onGenerateProject,
     isAnalyzing,
     onUndo,
     onRedo,
@@ -155,15 +157,19 @@ export function Toolbar({
           {t('import')}
         </Button>
 
-        <Button variant="outline" onClick={onSave}>
-          <Save className="mr-2 h-4 w-4" />
-          {t('save')}
-        </Button>
-        <Button variant="outline" onClick={onSaveToBrowser}>
-          <HardDrive className="mr-2 h-4 w-4" />
-          {t('saveToBrowser')}
-        </Button>
-      </div>
-    </div>
-  );
-}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <Save className="mr-2 h-4 w-4" />
+              {t('save')}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={onSave}>{t('saveAsFile')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={onSaveToBrowser}>{t('saveToBrowser')}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button variant="default" onClick={onGenerateProject}>
+            <Sparkles className="mr-2 h-4 w-4" />
+            {t('newFromAI

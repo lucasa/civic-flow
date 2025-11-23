@@ -9,7 +9,7 @@ import { NodeIcon } from './icons';
 import { useI18n } from '@/hooks/use-i18n';
 import { Button } from '../ui/button';
 import { Wand2, Link, BrainCircuit, Pencil } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
 const nodeColorClasses: Record<string, string> = {
     problem: 'bg-red-900/50 border-red-500',
