@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  cursor: crosshair;
-}
-
 @layer base {
   :root {
     --background: 60 56% 91%; /* Light Beige */
@@ -85,6 +80,7 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    font-family: Arial, Helvetica, sans-serif;
   }
 }
 
