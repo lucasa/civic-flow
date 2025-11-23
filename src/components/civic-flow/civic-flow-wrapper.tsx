@@ -695,7 +695,7 @@ function CivicFlowGraph() {
                     nodeTypes={nodeTypes}
                     edgeTypes={edgeTypes}
                     fitView
-                    className="bg-background"
+                    className="bg-background cursor-crosshair"
                 >
                     <Controls />
                     <MiniMap nodeStrokeWidth={3} zoomable pannable />
@@ -726,3 +726,5 @@ export default function CivicFlowWrapper() {
     </ReactFlowProvider>
   );
 }
+
+    
