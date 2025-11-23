@@ -111,5 +111,5 @@
   "aiGeneratingProject": "IA está construindo...",
   "aiGeneratingProjectDesc": "Por favor, aguarde um momento enquanto a IA cria seu novo projeto.",
   "projectGenerated": "Projeto Gerado",
-  "projectGeneratedSuccess": "Um novo projeto foi gerado com sucesso pela IA.",
-message-too-long
+  "projectGeneratedSuccess": "Um novo projeto foi gerado com sucesso pela IA."
+}
