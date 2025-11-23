@@ -21,7 +21,7 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert in systems thinking and civic problem analysis. Your task is to generate a complete causal map based on a user's prompt.
 
 The user prompt is:
-"{{{prompt}}}"
+{{{prompt}}}
 
 Based on this prompt, create a comprehensive graph with interconnected nodes and edges.
 
