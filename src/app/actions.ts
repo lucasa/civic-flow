@@ -13,26 +13,61 @@ import type { SuggestExistingConnectionInput, SuggestExistingConnectionOutput } 
 import type { GenerateProjectInput, GenerateProjectOutput } from '@/lib/project-generation';
 
 export async function suggestSemanticConnection(input: SuggestSemanticConnectionInput): Promise<SuggestSemanticConnectionOutput> {
-  // In a real app, add validation and error handling
-  return suggestSemanticConnectionFlow(input);
+  console.log('Action: suggestSemanticConnection, Input:', input);
+  try {
+    const output = await suggestSemanticConnectionFlow(input);
+    console.log('Action: suggestSemanticConnection, Output:', output);
+    return output;
+  } catch (error) {
+    console.error('Error in suggestSemanticConnection action:', error);
+    throw error;
+  }
 }
 
 export async function generateMissingNodes(input: GenerateMissingNodesInput): Promise<GenerateMissingNodesOutput> {
-  // In a real app, add validation and error handling
-  return generateMissingNodesFlow(input);
+  console.log('Action: generateMissingNodes, Input:', input);
+  try {
+    const output = await generateMissingNodesFlow(input);
+    console.log('Action: generateMissingNodes, Output:', output);
+    return output;
+  } catch (error) {
+    console.error('Error in generateMissingNodes action:', error);
+    throw error;
+  }
 }
 
 export async function suggestNextNode(input: SuggestNextNodeInput): Promise<SuggestNextNodeOutput> {
-  // In a real app, add validation and error handling
-  return suggestNextNodeFlow(input);
+  console.log('Action: suggestNextNode, Input:', input);
+  try {
+    const output = await suggestNextNodeFlow(input);
+    console.log('Action: suggestNextNode, Output:', output);
+    return output;
+  } catch (error) {
+    console.error('Error in suggestNextNode action:', error);
+    throw error;
+  }
 }
 
 export async function suggestExistingConnection(input: SuggestExistingConnectionInput): Promise<SuggestExistingConnectionOutput> {
-  // In a real app, add validation and error handling
-  return suggestExistingConnectionFlow(input);
+  console.log('Action: suggestExistingConnection, Input:', input);
+  try {
+    const output = await suggestExistingConnectionFlow(input);
+    console.log('Action: suggestExistingConnection, Output:', output);
+    return output;
+  } catch (error) {
+    console.error('Error in suggestExistingConnection action:', error);
+    throw error;
+  }
 }
 
 export async function generateProjectFromPrompt(input: GenerateProjectInput): Promise<GenerateProjectOutput> {
-  // In a real app, add validation and error handling
-  return generateProjectFromPromptFlow(input);
+  console.log('Action: generateProjectFromPrompt, Input:', input);
+  try {
+    const output = await generateProjectFromPromptFlow(input);
+    console.log('Action: generateProjectFromPrompt, Output:', output);
+    return output;
+  } catch (error) {
+    console.error('Error in generateProjectFromPrompt action:', error);
+    throw error;
+  }
 }
