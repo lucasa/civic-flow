@@ -4,55 +4,45 @@
 
 A eficácia de uma ferramenta de mapeamento de sistemas como o CivicFlow depende fundamentalmente da clareza e da organização visual de seus diagramas. Um bom layout pode revelar conexões e insights, enquanto um layout confuso pode obscurecer a análise e dificultar a colaboração.
 
-Atualmente, o CivicFlow oferece duas abordagens principais:
+Atualmente, o CivicFlow oferece as seguintes abordagens de layout:
 
 1.  **Posicionamento Livre (Manual):** O usuário tem controle total sobre a posição de cada nó, oferecendo máxima flexibilidade.
-2.  **Layout Automático (Hierárquico):** Utiliza a biblioteca Dagre para organizar o grafo em uma estrutura hierárquica (Top-Down ou Left-to-Right), útil para visualizar fluxos e dependências.
+2.  **Layout Hierárquico (Dagre):** Utiliza a biblioteca Dagre para organizar o grafo em uma estrutura hierárquica (Top-Down ou Left-to-Right), útil para visualizar fluxos e dependências.
+3.  **Layout de Raias Semânticas:** Posiciona os nós em colunas predefinidas com base em seu tipo semântico, criando um fluxo de leitura lógico e padronizado.
+4.  **Layout Radial:** Posiciona um nó central (geralmente o `Problema` principal) e organiza os demais em um círculo ao seu redor.
 
-Este estudo visa explorar modos de layout alternativos que possam complementar os existentes, focando em melhorar a experiência de criação e, principalmente, a de leitura e interpretação dos mapas cívicos.
+Este estudo visa explorar outros modos de layout que possam complementar os existentes, focando em melhorar a experiência de criação e, principalmente, a de leitura e interpretação dos mapas cívicos.
 
-## 2. Análise de Layouts Estruturados (Modo Fixo)
+## 2. Análise do Layout de Raias Semânticas (Modo Fixo)
 
-Ferramentas de análise causal, como o Ameliorate, frequentemente utilizam layouts fixos ou semi-fixos. Essa abordagem posiciona os nós em "raias" ou colunas predefinidas com base em seu tipo semântico, criando um fluxo de leitura lógico e padronizado.
+Ferramentas de análise causal, como o Ameliorate, frequentemente utilizam layouts fixos ou semi-fixos. No CivicFlow, isso se traduz em um layout onde os nós são automaticamente posicionados na coluna correspondente ao seu tipo:
 
-### Como Funciona?
+| **Causa Raiz** | **Problema** | **Solução** | **Efeito Colateral** | **Impedimento** | **Ator** | **Recurso** |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| (Nós `rootCause`) | (Nós `problem`) | (Nós `solution`) | (Nós `sideEffect`) | (Nós `impediment`) | (Nós `actor`) | (Nós `resource`)|
 
-O layout do Ameliorate organiza o mapa causal em uma estrutura de colunas verticais, onde cada coluna é dedicada a um tipo específico de nó. A disposição segue uma narrativa que flui da esquerda para a direita, partindo das causas fundamentais até as consequências das ações.
+-   **Fluxo Lógico:** A leitura do diagrama pode seguir um fluxo causal, por exemplo, das **Causas Raiz** à esquerda, que levam aos **Problemas** e às **Soluções**.
+-   **Clareza Semântica:** A posição de um nó informa imediatamente sobre sua natureza, facilitando a leitura rápida.
+-   **Conexões:** As arestas (conexões) são desenhadas entre os nós, cruzando as colunas, o que pode destacar visualmente a interação entre diferentes categorias de elementos.
 
-No CivicFlow, isso se traduziria em um layout onde os nós são automaticamente posicionados na coluna correspondente ao seu tipo:
+### Vantagens do Modo de Raias
 
-| **Causa Raiz** | **Problema** | **Solução** | **Efeito Colateral** | **Impedimento** |
-| :--- | :--- | :--- | :--- | :--- |
-| (Nós `rootCause`) | (Nós `problem`) | (Nós `solution`) | (Nós `sideEffect`) | (Nós `impediment`) |
-
--   **Fluxo Lógico:** A leitura do diagrama começa nas **Causas Raiz** à esquerda, que levam aos **Problemas** no centro. Em resposta, as **Soluções** são propostas. As consequências dessas soluções se desdobram à direita, como **Efeitos Colaterais** (positivos ou negativos) e **Impedimentos** que dificultam sua implementação.
--   **Nós Auxiliares:** Nós como `Ator` e `Recurso` não se encaixam diretamente no fluxo causal principal. Eles poderiam ser posicionados em raias horizontais (acima ou abaixo do fluxo) ou posicionados dinamicamente próximos aos nós com os quais se conectam (por exemplo, um `Ator` ao lado da `Solução` pela qual é responsável).
--   **Conexões:** As arestas (conexões) seriam desenhadas entre os nós, cruzando as colunas. Arestas que seguem o fluxo lógico (ex: Causa -> Problema) seriam mais curtas e diretas, enquanto conexões "atípicas" (ex: uma Solução que cria um novo Problema) poderiam gerar linhas mais longas, mas que visualmente destacam um feedback loop ou uma consequência não trivial.
-
-### Vantagens do Modo Fixo
-
-*   **Padronização e Previsibilidade:** Facilita a leitura para qualquer pessoa que entenda o método, pois a posição de um nó já informa sobre sua natureza.
-*   **Redução da Carga Cognitiva:** O usuário foca no conteúdo (`o quê`) em vez da forma (`onde`), agilizando o processo de brainstorming e adição de nós.
-*   **Consistência Visual:** Garante que todos os diagramas gerados sigam um padrão coeso, ideal para relatórios e apresentações.
-*   **Facilita a Análise Comparativa:** Comparar diferentes mapas sobre o mesmo problema se torna mais fácil quando a estrutura é a mesma.
+*   **Padronização e Previsibilidade:** Facilita a leitura para qualquer pessoa que entenda o método.
+*   **Redução da Carga Cognitiva:** O usuário foca no conteúdo (`o quê`) em vez da forma (`onde`), agilizando o brainstorming.
+*   **Consistência Visual:** Garante que os diagramas sigam um padrão coeso, ideal para relatórios.
 
 ### Desvantagens
 
-*   **Rigidez:** Pode não acomodar bem sistemas muito complexos ou com causalidades não-lineares (ex: loops de feedback).
-*   **Espaço Visual:** Pode se tornar visualmente "caro", com muitas colunas e espaçamentos, especialmente se poucos nós de um determinado tipo existirem.
-*   **Limitação de Conexões:** Conexões "atípicas" (ex: uma `Solução` que causa um novo `Problema`) podem gerar arestas longas e confusas que cruzam o diagrama.
+*   **Rigidez:** Pode não acomodar bem sistemas muito complexos ou com muitas conexões "atípicas" (ex: uma Solução que cria um novo Problema), que podem gerar arestas longas e confusas.
+*   **Espaço Visual:** Pode se tornar visualmente "caro" se muitos tipos de nós existirem, mas com poucos nós em cada um.
 
-## 3. Propostas de Modos de Layout Alternativos
+## 3. Análise de Layouts Dinâmicos
 
-Além do modo livre e do hierárquico, podemos introduzir modos que combinem automação com intenção semântica.
+Além dos modos estruturados, layouts dinâmicos oferecem uma abordagem exploratória.
 
-### a) Modo Circular / Radial
+### a) Modo Circular / Radial (Implementado)
 
 *   **Conceito:** Posiciona um nó central (geralmente o `Problema` principal) e organiza os demais nós em círculos concêntricos ao seu redor.
-*   **Organização:**
-    *   **Círculo 1 (Interno):** `Causas Raiz` e `Atores` diretamente ligados ao problema.
-    *   **Círculo 2 (Externo):** `Soluções` que mitigam as causas, `Impedimentos` e `Recursos`.
-    *   **Círculo 3 (Mais Externo):** `Efeitos Colaterais` resultantes das soluções.
 *   **Vantagens:** Excelente para visualizar a centralidade de um problema e como os outros elementos "orbitam" em torno dele. Ajuda a focar a discussão no tema principal.
 *   **Desvantagens:** Pode se tornar confuso com muitos nós ou múltiplos problemas centrais. A legibilidade das conexões entre nós periféricos pode ser baixa.
 
@@ -75,15 +65,13 @@ Além do modo livre e do hierárquico, podemos introduzir modos que combinem aut
 *   **Vantagens:** Combina a capacidade do layout de forças de revelar a estrutura orgânica do grafo com a clareza de agrupar elementos semanticamente. O usuário pode rapidamente identificar "a área das soluções" ou "o cluster de impedimentos".
 *   **Desvantagens:** Requer uma implementação mais complexa e um ajuste fino das forças de atração/repulsão para obter um resultado visualmente agradável.
 
-## 4. Conclusão e Recomendações
+## 4. Conclusão e Recomendações Futuras
 
-O sistema de layout ideal para o CivicFlow não é uma única solução, mas sim um conjunto de ferramentas que o usuário pode alternar para obter diferentes perspectivas sobre o problema.
+O sistema de layout do CivicFlow já oferece uma boa variedade de perspectivas (manual, hierárquica, semântica e radial). Para evoluir ainda mais a ferramenta, a recomendação é focar na exploração de layouts dinâmicos.
 
-**Recomendações de implementação (curto a longo prazo):**
+**Próximos Passos Recomendados:**
 
-1.  **Aprimorar o Layout Livre:** Manter como padrão, pois é essencial para o ajuste fino e a criação inicial.
-2.  **Implementar o Layout de Forças:** Como segunda opção automática, pois é extremamente poderoso para a fase de análise e exploração, ajudando a "descobrir" a estrutura do problema. Bibliotecas como `d3-force` podem ser integradas com o React Flow.
-3.  **Desenvolver um Layout Fixo (Raias Semânticas):** Implementá-lo como um "Modo de Apresentação". Seria ideal para quando o usuário termina a fase de brainstorming e deseja gerar uma visualização limpa e padronizada para compartilhar.
-4.  **Explorar o Modo Híbrido:** Em uma fase mais madura do projeto, o modo de clusters semânticos com forças pode oferecer o melhor dos dois mundos: exploração dinâmica com clareza semântica.
+1.  **Implementar o Layout de Forças:** Como próxima opção automática, pois é extremamente poderoso para a fase de análise e exploração, ajudando a "descobrir" a estrutura do problema. Bibliotecas como `d3-force` podem ser integradas com o React Flow.
+2.  **Explorar o Modo Híbrido:** Em uma fase mais madura, o modo de clusters semânticos com forças pode oferecer o melhor dos dois mundos: exploração dinâmica com clareza semântica.
 
-Ao oferecer múltiplos modos de layout, o CivicFlow capacita o usuário a transitar fluidamente entre as fases de criação, exploração, análise e apresentação, tornando-se uma ferramenta significativamente mais poderosa e versátil.
+Ao continuar a expandir os modos de layout, o CivicFlow capacita o usuário a transitar fluidamente entre as fases de criação, exploração, análise e apresentação, tornando-se uma ferramenta significativamente mais poderosa e versátil.
