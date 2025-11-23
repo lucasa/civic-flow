@@ -164,6 +164,7 @@ function CivicFlowGraph() {
   );
 
   const onLayout = useCallback((layoutType: LayoutDirection) => {
+    console.log(`Applying layout: ${layoutType}`);
     let layoutedElements;
     if (layoutType === 'radial') {
         layoutedElements = getRadialLayoutedElements(graphState.nodes, graphState.edges);
